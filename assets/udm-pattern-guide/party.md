@@ -66,8 +66,9 @@ The same idea applies to the ids outside systems give a party:
 - **Retiring a party:** a party is not deleted. `PARTY_ENABLED` and
   `PARTY_DISABLED` are `PARTY_STATUS` values with moves both ways (`oms`
   `StatusData.xml`). `delete#Customer` (`oms` `CustomerPartyServices.xml`)
-  removes the customer's contact mechanisms, replaces the name with
-  `DELETED`, and sets `PARTY_DISABLED`. `store#Picker` sets
+  overwrites the contact details of the customer and its orders with
+  `DELETED` (a phone gets a placeholder number). It replaces the name with
+  `DELETED` and sets `PARTY_DISABLED`. It deletes no row. `store#Picker` sets
   `PARTY_DISABLED` for a picker who leaves.
 - **Defined but not written:** `PartyStatus` and `PartyNameHistory` exist,
   and no OMS service writes them. A design that needs status history or name
@@ -102,9 +103,12 @@ No new entity and no new field on `Party`.
    order import already fills it.
 4. **Two values of one identification type on one party.** The key is party
    plus type. A `create#` of the second value is refused. A `store#` finds
-   the first row and replaces its value, so the first id stops working. A
-   second id from another source, such as a second shop, needs its own
-   identification type.
+   the first row and replaces its value, so a reader that looks up the first
+   id no longer finds the party. A second id from another source, such as a
+   second shop, needs its own identification type. Every service that finds
+   a customer by that source's id must then read the new type too. Today the
+   Shopify order transform, refunds and returns name `SHOPIFY_CUST_ID`
+   directly.
 5. **A lookup by `idValue` alone.** The same number can be an id in two
    systems. Filter by the type and the value together.
 
