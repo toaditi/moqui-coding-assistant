@@ -53,7 +53,10 @@ ten engineers; it is one tired person with ten browser tabs. This
 plugin's agent roles work over a plain GitHub issue board, with
 mechanical gates between hand-offs — the code must compile, the tests
 must pass with exact expected counts, the design must use what the
-framework provides. The human states the goal and judges the result.
+framework provides. The QA merge gate also checks, claim by claim, that
+the Agent User Manual says what the merged code does, or that the issue
+notes its change alters no manual claim. That check is judgment, not a
+true/false test. The human states the goal and judges the result.
 
 Read the story: **[The Supervision Bottleneck](docs/the-supervision-bottleneck.md)** —
 how one campaign went from requirements to 78 passing tests with no

@@ -63,7 +63,10 @@ gh label create "status:blocked" --repo "<issue-repo>" --color D93F0B --descript
 - Two `worker:*` labels on one issue → the claim race: lowest worker id wins;
   revert the other.
 - Merged but not closed → the QA merge gate has not run or REFUTED; read the
-  issue's `QA GATE:` comment.
+  issue's `QA GATE:` comment. The gate refutes a failing or shrunk suite, and
+  also a missing Agent User Manual page, a page that does not match the merged
+  code, or an issue with neither a page nor a note that its change alters no
+  manual claim.
 
 Full health criteria, check commands, the real-incident failure-mode table,
 and the branch-protection trade-off:

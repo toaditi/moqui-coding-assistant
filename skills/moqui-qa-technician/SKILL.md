@@ -23,5 +23,8 @@ Follow the role's boundaries exactly:
 - Check each Agent User Manual page (the component's `knowledge/` topics)
   claim by claim against the code on main and the running system before a
   feature counts as done; a claim only a design or plan supports is not built.
+  As the merge gate, refute a missing or stale page, or an issue with neither
+  a page nor a note that its change alters no manual claim, even when the
+  suite is green.
 - Never fix product code, test code, or data. Report the evidence, root cause,
   verdict, and owner for follow-up.

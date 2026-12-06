@@ -68,7 +68,9 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
      violation, stop).
    - **`status:claimed` with a MERGED PR, issue still open** → spawn the qa-technician for the
      **merge gate**: it runs the project's verification suite (the serialized suite runner for this
-     dispatch), posts `QA GATE: VERIFIED` (closes the issue) or `QA GATE: REFUTED` (RCA comment,
+     dispatch), checks the issue's Agent User Manual page (or the issue's note that its change
+     alters no manual claim; a missing page, a false claim or a missing note is REFUTED),
+     posts `QA GATE: VERIFIED` (closes the issue) or `QA GATE: REFUTED` (RCA comment,
      flip back to `status:ready`). Spawn at most ONE gate per merge (skip if a `QA GATE:` comment
      newer than the merge already exists).
 4. **Model — ALWAYS set explicitly on every spawn, never rely on inheritance:**

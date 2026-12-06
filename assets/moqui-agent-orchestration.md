@@ -106,7 +106,7 @@ manager files (type, blocked-by, Priority, assign «owner») → status:ready
    ──claim (+worker)──► status:claimed ──PR w/ "Closes #N"──► [PR open, derived]
    ──architect review──► [PR approved, derived] ──merge (merge-lock)──► [PR merged, derived]
         ↘ CHANGES-REQUESTED → builder fixes the SAME PR branch, posts FINDINGS RESPONSE, pushes
-   [PR merged, issue still open] ──QA merge gate (suite run + non-hollow checks)──► verdict
+   [PR merged, issue still open] ──QA merge gate (suite run + non-hollow checks + manual check)──► verdict
         VERIFIED → issue CLOSED (native)      REFUTED → status:ready (+ RCA) for a fix cycle
    closing an issue → its native blocked-by dependents become claimable
    stale claim (no PR within the TTL) → reverted to status:ready
@@ -165,7 +165,11 @@ the exclusivity it needs. It first confirms an `ARCHITECT REVIEW: APPROVED`
 comment predates the merge (a process-violation verdict if not, independent of
 test results), then updates to the merged tip, runs the suite, and applies
 non-hollow checks: **counts must match expectations exactly — a green-but-
-shrunk suite is REFUTED, not VERIFIED.** Verdict: `QA GATE: VERIFIED` (close
+shrunk suite is REFUTED, not VERIFIED.** Then it checks the Agent User Manual
+(the QA technician's duty 8): the issue's page in the component's `knowledge/`
+folder must say what the merged code does, or the issue must carry an explicit
+note that its change alters no manual claim. A missing page, a false claim or a
+missing note is REFUTED, even on a green suite. Verdict: `QA GATE: VERIFIED` (close
 the issue) or `QA GATE: REFUTED` (RCA comment, back to `status:ready` for a
 fix cycle).
 

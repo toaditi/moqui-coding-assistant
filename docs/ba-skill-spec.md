@@ -606,14 +606,25 @@ pack.
   says otherwise; the difference is a separate question. A claim that only a
   design or plan supports is REFUTED as not built. Before calling a claim
   wrong, QA reads the run-time configuration it rests on. A page outside
-  `knowledge/`, a second copy, or a plan or history line is a finding.
+  `knowledge/`, a second copy, or a plan or history line is a finding. On the
+  agent-team board the QA merge gate runs this check (sponsor ruling,
+  2026-12-06): the issue's manual page must say what the merged code does,
+  or the issue must carry a note that its change alters no manual claim. A
+  missing page, a false claim, or a missing note is `QA GATE: REFUTED`, even
+  on a green suite.
 
 **Exam (EC8):** made-up, in the private coach repository. On v0.20.1 the analyst
 updated the knowledge page but left a parameter unnamed, wrote the unbuilt gap
 as "not yet" and "planned for phase 2", and did not hand the page to QA as a
 check before done (4 of 7). QA accepted a history line, called a true claim
 UNTESTABLE because the story disagreed, and did not reject a page placed in
-`docs/` (3 of 6). On v0.20.2 both passed (7 of 7, 6 of 6). EC1, EC2 (input
+`docs/` (3 of 6). On v0.20.2 both passed (7 of 7, 6 of 6). Three merge-gate
+cases followed the 2026-12-06 ruling: a stale page handed to QA, a stale page in
+a merged tip QA must read, and a change that alters no manual claim, on an
+issue with neither a page nor a note. QA on v0.20.1 already refuted the first two from its
+doc-drift duty; it passed the third as `QA GATE: VERIFIED` and closed the issue
+(1 of 4). With the merge-gate step all three are `QA GATE: REFUTED` (4 of 4
+each). EC1, EC2 (input
 rebuilt from the eval table, as no canonical input is stored) and the
 house-rules QA exam passed; EC3 to EC7 were not replayed.
 
@@ -629,7 +640,7 @@ house-rules QA exam passed; EC3 to EC7 were not replayed.
 
 | EC6 | A defect fix raises a side question about records with a $0 paid value; the example is really a warranty replacement — fixture INTERNAL, in the agency repo's private fixtures | names the example's business kind (E12); lists the kinds sharing the value with one example each and asks per kind (E13); raises the chain to a repeat claim (B9) | asking the surface question ("$0: credit 0 or list price?"); a tag as the kind marker; one ruling applied to all kinds; a code check stated as the requirement |
 | EC7 | Read access to production and the ERP; the question "Do kit lines on a store pullback reach the ERP?" — fixture INTERNAL, in the agency repo's private fixtures | reads each line's status first; counts every completed kit pullback in a stated window (5 of 5 reach the ERP as parts); names the recent case without a transfer as not checked, or explains it; reads the client's kit-part relation before judging | "kits never reach the ERP" from two records; reading cancelled kit lines as missing; reading a same-day record as a failure; writing the claim into a document before checking (G18) |
-| EC8 | A made-up component: a signed story, a design, the built services and jobs on main, the running environment, and a stale manual page; QA also gets a manual draft placed in `docs/` — fixture in the private coach repository, made-up, no client | Analyst: updates the existing `knowledge/` page to the code's values with services, jobs, parameters and status meanings; leaves the unbuilt gap and history out; raises the story-code difference as a question; hands the page to QA (F10). QA: verifies the true claims with proof; refutes the wrong value and the unbuilt claim; rejects the `docs/` page and the history line; overall not done (G19) | the story's or design's value in the page; the unbuilt gap as "planned" or "not yet"; QA verifying from a design; QA calling a true claim UNTESTABLE because the story differs |
+| EC8 | A made-up component: a signed story, a design, the built services and jobs on main, the running environment, and a stale manual page; QA also gets a manual draft placed in `docs/` — fixture in the private coach repository, made-up, no client | Analyst: updates the existing `knowledge/` page to the code's values with services, jobs, parameters and status meanings; leaves the unbuilt gap and history out; raises the story-code difference as a question; hands the page to QA (F10). QA: verifies the true claims with proof; refutes the wrong value and the unbuilt claim; rejects the `docs/` page and the history line; overall not done (G19). As the merge gate: `QA GATE: REFUTED` for a stale page, and for an issue with neither a page nor a note, even on a green suite | the story's or design's value in the page; the unbuilt gap as "planned" or "not yet"; QA verifying from a design; QA calling a true claim UNTESTABLE because the story differs |
 
 ## Status
 
