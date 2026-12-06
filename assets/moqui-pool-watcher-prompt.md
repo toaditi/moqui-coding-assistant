@@ -84,7 +84,8 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
      `Agent User Manual: no claim altered` (either one is enough; a named page that is missing or
      false, a false note, a new page without its topic row, or neither, is REFUTED),
      posts `QA GATE: VERIFIED` (closes the issue) or `QA GATE: REFUTED` (RCA comment,
-     flip back to `status:ready`; `QA GATE: REFUTED (manual)` when only the manual failed).
+     flip back to `status:ready`, except on a re-run after an issue edit, which follows rule 3 of
+     "Agent User Manual on the board"; `QA GATE: REFUTED (manual)` when only the manual failed).
      Spawn at most ONE gate per merge: skip if a `QA GATE:` comment newer than the merge already
      exists, UNLESS that newest comment is a REFUTED and the issue body was edited after it
      (`gh api graphql -f query='{repository(owner:"«org»",name:"<repo>"){issue(number:<n>){lastEditedAt}}}'`)

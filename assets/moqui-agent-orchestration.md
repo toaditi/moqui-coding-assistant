@@ -199,7 +199,8 @@ Three rules carry the gate's manual check through the board:
    page that is missing, false or in the wrong place, a false note, a new page
    without its topic row, or neither a page nor the note), the gate's first
    line is
-   `QA GATE: REFUTED (manual)` and the issue goes back to `status:ready`. The
+   `QA GATE: REFUTED (manual)` and the issue goes back to `status:ready` (a
+   re-run after an issue edit follows rule 3 instead). The
    watcher routes it to the business analyst, whatever its type. For a page
    finding or a false note, the analyst fixes the page, or adds a missing topic
    row, through a pull request that closes the issue (a new page carries its

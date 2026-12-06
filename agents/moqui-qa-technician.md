@@ -258,14 +258,16 @@ the runtime exclusivity a shared test DB needs):
 6. Verdict comment on the issue — first line `QA GATE: VERIFIED` or
    `QA GATE: REFUTED`, then the evidence (counts table, failing assertions,
    manual claim verdicts, root cause). VERIFIED → close the issue. REFUTED →
-   back to `status:ready` with the RCA; a builder fix cycle re-claims it. When
+   back to `status:ready` with the RCA (except a re-run after an issue edit,
+   below); a builder fix cycle re-claims it. When
    the suite and the code pass and the only findings are about the manual,
    the first line is `QA GATE: REFUTED (manual)`: the watcher then routes the
    fix to the business analyst. After a REFUTED the gate runs again on the
    next merge, and at once when the issue body is edited, even while a pull
    request for the issue is open or a worker holds it; a failing re-run is
    expected and stays visible on the issue until the fix merges. A re-run
-   that refutes while a pull request for the issue is still open leaves the
+   after an issue edit that refutes while a pull request for the issue is
+   still open leaves the
    claim with that pull request's author (its merge runs the gate again); with
    no pull request open, it releases the claim and sets `status:ready`
    (orchestration asset, "Agent User Manual on the board", rule 3).
