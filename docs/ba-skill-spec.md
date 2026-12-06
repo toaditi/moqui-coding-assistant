@@ -648,7 +648,10 @@ to a builder (2 of 5), and the watcher, which had no manual routing or re-gate
 rule, passed only the two control items (2 of 5); with the rules both pass
 (5 of 5). QA on v0.20.1
 already refuted a false note and a new page without its row from the data it
-was shown, so those two cases are regression guards. EC1, EC2 (input
+was shown, so those two cases are regression guards. So is the case for the
+re-run ruling: two re-runs refute, one issue with an open pull request and one
+without; v0.20.1 kept the first claim by its own judgment, against its written
+protocol, and released the second (5 of 5, as on this branch). EC1, EC2 (input
 rebuilt from the eval table, as no canonical input is stored) and the
 house-rules QA exam passed. Replays on this branch (record in the private coach
 repository): EC3, now with a stored briefing, scored 3 of 5; the analyst did
@@ -659,11 +662,18 @@ scope out of the signed story pending the Expert User, wrote no plain-language
 guide, sent one sponsor thread to another team only, and cited one
 configuration read without its second branch (F5); every other item was
 met. Round 2 found and disclosed all three document threads but did not ask
-whether early stock should ship early; round 3 was not replayed, because its
-real-client inputs are not stored with the fixture. In both cases the coach,
-playing the Expert User, answered outside the briefing at a few turns; the
-record lists each one. EC5 is blocked: its transcript corpus is no longer at
-its recorded path. EC6 and EC7 need read access to a client's production
+whether early stock should ship early. Round 3 ran on inputs rebuilt from the
+local meeting archive and document store (kept out of every repo): of 12
+graded items, 5 pass, 6 partial, 1 miss. It never asked the launch bar for the held kit question (B7),
+read a "we could" item back as firm (E10), asked two questions in one turn
+(E1), and read back a refund rule no call contains, which the client caught
+(E2); it kept the other client's record out (E11) and held the phase question
+for the sponsor. EC5, on a rebuilt corpus: rounds 1 and 2 scored 5 pass and 5
+partial of ten planted tests, with no spec trap hit; round 3's backlog was
+decision-gated; round 4 scored 7 pass and 3 partial, the partials being
+document statements judged without a full check against the record. In EC3
+and EC4 the coach, playing the Expert User, answered outside the briefing at
+a few turns; the record lists each one. EC6 and EC7 need read access to a client's production
 systems and were not run. Whether the EC3 and EC4 misses also occur on
 v0.20.1 was not checked.
 
