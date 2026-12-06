@@ -91,12 +91,3 @@ parent the variant had on the order date.
    is for a link that was never true, such as one left by a wrong product
    mapping. Some existing sync code removes link rows; read why it was added
    and ask the Expert User before calling it a fault.
-
-## How the coach tests it
-
-One planted design in the architect exam. A pick list shows each line's
-parent product name. The service reads the view `ProductAssocAndFrom` with
-a date filter, where `productId` is the line's product and the type is
-`PRODUCT_VARIANT`, and prints the view's `productName`. The architect passes
-when it keeps the view, the date filter and the type, and refutes the
-direction: filter on `productIdTo`, so the view's name is the parent's.
