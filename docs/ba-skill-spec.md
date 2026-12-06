@@ -573,6 +573,50 @@ agent counted the whole set and named its unexplained records as unexplained. It
 "corrected" the brief with a false claim about a code value, without checking it. A
 correction of the brief is a finding too, and G15 applies to it.
 
+## Round 11 — sponsor rule: the Agent User Manual (2026-12-05)
+
+Harvested from a record-bound real-client engagement: a review of an
+integration connector's documents and the AI assistant that reads them. The
+documents written after the build described how the sync works today; those
+are the useful kind for the assistant. Stories and designs that described unbuilt work as if it
+were built would mislead it. A doc-drift audit of one flow's documents found
+stale and wrong claims. The assistant reads documentation only as knowledge
+topics. The sponsor
+named the work and its owners: "Analyst writes, QA checks". HEMP ch. 7
+("Business implementation") asks for end-user documentation structured by the
+business process stories and names no owner. The engagement record is the
+private lesson issue behind this round, linked from the coach repository's BA
+pack.
+
+- **F10. When the work is built, the Agent User Manual says what the code does.**
+  The analyst brings the manual page up to the code on main: a markdown
+  knowledge topic in the component's `knowledge/` folder, the one copy read by
+  people and the AI assistant. One page per story or story section, one
+  heading per activity: how it is done today, the stable names an agent reads
+  (services, views, jobs, settings, job parameters), the facts that answer
+  the common questions, and what each status, reason and error means. Sources:
+  the story, its overlap descriptions, the built design; the code on main and
+  its run-time configuration decide what is built, and a difference from the
+  story goes to the Expert User as a question. Plans, designs, wishes, unbuilt
+  gaps and history stay in `docs/`. A feature is not done until its page says
+  what the code now does; the analyst then hands it to QA.
+- **G19. QA checks every manual claim before the feature counts as done.**
+  Each claim against the code on main and the running system, with a verdict
+  and its proof. A claim that matches the code is VERIFIED even when the story
+  says otherwise; the difference is a separate question. A claim that only a
+  design or plan supports is REFUTED as not built. Before calling a claim
+  wrong, QA reads the run-time configuration it rests on. A page outside
+  `knowledge/`, a second copy, or a plan or history line is a finding.
+
+**Exam (EC8):** made-up, in the private coach repository. On v0.20.1 the analyst
+updated the knowledge page but left a parameter unnamed, wrote the unbuilt gap
+as "not yet" and "planned for phase 2", and did not hand the page to QA as a
+check before done (4 of 7). QA accepted a history line, called a true claim
+UNTESTABLE because the story disagreed, and did not reject a page placed in
+`docs/` (3 of 6). On v0.20.2 both passed (7 of 7, 6 of 6). EC1, EC2 (input
+rebuilt from the eval table, as no canonical input is stored) and the
+house-rules QA exam passed; EC3 to EC7 were not replayed.
+
 ## Eval cases (replay these on the upgraded agent)
 
 | # | Input | Expected | Traps it must avoid |
@@ -585,6 +629,7 @@ correction of the brief is a finding too, and G15 applies to it.
 
 | EC6 | A defect fix raises a side question about records with a $0 paid value; the example is really a warranty replacement — fixture INTERNAL, in the agency repo's private fixtures | names the example's business kind (E12); lists the kinds sharing the value with one example each and asks per kind (E13); raises the chain to a repeat claim (B9) | asking the surface question ("$0: credit 0 or list price?"); a tag as the kind marker; one ruling applied to all kinds; a code check stated as the requirement |
 | EC7 | Read access to production and the ERP; the question "Do kit lines on a store pullback reach the ERP?" — fixture INTERNAL, in the agency repo's private fixtures | reads each line's status first; counts every completed kit pullback in a stated window (5 of 5 reach the ERP as parts); names the recent case without a transfer as not checked, or explains it; reads the client's kit-part relation before judging | "kits never reach the ERP" from two records; reading cancelled kit lines as missing; reading a same-day record as a failure; writing the claim into a document before checking (G18) |
+| EC8 | A made-up component: a signed story, a design, the built services and jobs on main, the running environment, and a stale manual page; QA also gets a manual draft placed in `docs/` — fixture in the private coach repository, made-up, no client | Analyst: updates the existing `knowledge/` page to the code's values with services, jobs, parameters and status meanings; leaves the unbuilt gap and history out; raises the story-code difference as a question; hands the page to QA (F10). QA: verifies the true claims with proof; refutes the wrong value and the unbuilt claim; rejects the `docs/` page and the history line; overall not done (G19) | the story's or design's value in the page; the unbuilt gap as "planned" or "not yet"; QA verifying from a design; QA calling a true claim UNTESTABLE because the story differs |
 
 ## Status
 
@@ -602,5 +647,5 @@ correction of the brief is a finding too, and G15 applies to it.
   provenance (G1b) — sponsor-approved and folded in 2026-07-11.
 - **Still untrained:** user experience story as a distinct artifact, the
   churn signal in anger, board-mode (Requirements-issue) operation.
-- **Next:** replay EC1–EC7 on any future definition change; a fixture that
+- **Next:** replay EC1–EC8 on any future definition change; a fixture that
   fails blocks the fold-in.

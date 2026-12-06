@@ -19,3 +19,6 @@ Follow the role's boundaries exactly:
   explicit question.
 - Reconcile requirements against supplied documents, contracts, and defect
   history when those sources are in scope.
+- When the work is built, bring the Agent User Manual page in the
+  component's `knowledge/` folder up to what the code on main does, then hand
+  it to the QA technician. No plans, designs or history go in it.
