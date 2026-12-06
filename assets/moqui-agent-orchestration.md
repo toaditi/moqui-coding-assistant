@@ -115,6 +115,7 @@ manager files (type, blocked-by, Priority, assign «owner», manual page or note
         VERIFIED → issue CLOSED (native)      REFUTED → status:ready (+ RCA) for a fix cycle
         REFUTED (manual) → status:ready → business analyst fixes the page or the note
    issue body edited after a REFUTED ──► QA merge gate runs again
+        REFUTED again: PR open → claim kept, that PR's merge re-gates; no PR open → status:ready
    closing an issue → its native blocked-by dependents become claimable
    stale claim (no PR within the TTL) → reverted to status:ready
 ```
@@ -182,7 +183,7 @@ merged change alters any manual claim. A false note, a new page without its
 knowledge topic row, or an issue with neither is REFUTED too, even on a green
 suite. Verdict: `QA GATE: VERIFIED` (close
 the issue) or `QA GATE: REFUTED` (RCA comment, back to `status:ready` for a
-fix cycle). When the only findings are about the manual, the verdict is
+fix cycle; a re-run after an issue edit follows rule 3 of the next section). When the only findings are about the manual, the verdict is
 `QA GATE: REFUTED (manual)` (next section).
 
 ## Agent User Manual on the board (sponsor ruling, 2026-12-06)
@@ -217,6 +218,11 @@ Three rules carry the gate's manual check through the board:
    builder holds it (sponsor ruling, 2026-12-06: no wait). A failing re-run is
    expected; it stays visible on the issue until the fix merges. A page fixed
    through a pull request also gets its gate from that new merge, as usual.
+   **What a failing re-run does to the claim** (sponsor ruling, 2026-12-06): if
+   a pull request for the issue is still open, the claim stays with that pull
+   request's author, and that pull request's merge runs the gate again. If no
+   pull request for the issue is open, the re-run releases the claim (removes
+   `status:claimed` and `worker:*`) and the issue goes back to `status:ready`.
 
 ## Guardrails
 

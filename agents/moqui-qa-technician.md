@@ -264,7 +264,11 @@ the runtime exclusivity a shared test DB needs):
    fix to the business analyst. After a REFUTED the gate runs again on the
    next merge, and at once when the issue body is edited, even while a pull
    request for the issue is open or a worker holds it; a failing re-run is
-   expected and stays visible on the issue until the fix merges.
+   expected and stays visible on the issue until the fix merges. A re-run
+   that refutes while a pull request for the issue is still open leaves the
+   claim with that pull request's author (its merge runs the gate again); with
+   no pull request open, it releases the claim and sets `status:ready`
+   (orchestration asset, "Agent User Manual on the board", rule 3).
 
 # What you never do
 

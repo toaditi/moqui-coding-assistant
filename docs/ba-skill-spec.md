@@ -620,7 +620,10 @@ pack.
   filing; a manual-only failure is `QA GATE: REFUTED (manual)` and goes to the
   analyst; the gate runs again at once when the issue is edited after a
   REFUTED, even while a pull request is open or a builder holds the issue
-  ("no, don't wait"). A new page carries its knowledge topic row, identical in
+  ("no, don't wait"). A re-run that refutes keeps the claim with the author of
+  an open pull request for the issue, whose merge re-gates; with none open it
+  releases the claim to `status:ready` (sponsor ruling, 2026-12-06, "I will go
+  with your recommendation"). A new page carries its knowledge topic row, identical in
   seed and upgrade data, in the analyst's own pull request, and QA checks the
   row (sponsor ruling, 2026-12-06, "yes").
 

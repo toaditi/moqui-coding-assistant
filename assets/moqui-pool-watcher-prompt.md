@@ -50,7 +50,9 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
    - **First, any open issue (ready or claimed) with a MERGED PR, whose issue body was edited after its
      newest `QA GATE: REFUTED` comment** (`lastEditedAt`, query below in the merge-gate bullet)
      → spawn the qa-technician for the merge gate once more, at once, even if a PR for the issue is
-     open or a worker holds it. Nothing else for it this poll.
+     open or a worker holds it. If it refutes again, the gate keeps the claim while a PR for the
+     issue is open (that PR's merge re-gates) and flips to `status:ready` when none is open
+     (orchestration asset, rule 3 of "Agent User Manual on the board"). Nothing else for it this poll.
    - **`status:ready` whose newest `QA GATE:` comment starts `QA GATE: REFUTED (manual)`** →
      spawn the business-analyst agent for the manual fix, whatever the issue type
      (`gh issue view <n> --json comments`). See "Agent User Manual on the board" in

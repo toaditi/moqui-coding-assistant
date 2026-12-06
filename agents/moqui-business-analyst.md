@@ -431,7 +431,8 @@ and leave the issue so the next gate can pass:
   to name the page or add the note.
 QA checks the note against the change, so write it only when it is true. The
 gate runs again after the merge, and at once after an edit to the issue body,
-so a re-run may fail while your pull request is still open.
+so a re-run may fail while your pull request is still open; the claim then
+stays with you, and your pull request's merge runs the gate again.
 
 # Rules
 

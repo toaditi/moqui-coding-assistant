@@ -70,7 +70,9 @@ gh label create "status:blocked" --repo "<issue-repo>" --color D93F0B --descript
   new page without its knowledge topic row, or an issue with neither a named
   page nor the note (either one is enough). `QA GATE: REFUTED (manual)` goes to
   the business analyst, and the gate runs again at once when the issue is
-  edited (orchestration asset, "Agent User Manual on the board").
+  edited. A re-run that refutes keeps the claim while a pull request for the
+  issue is open, and releases it to `status:ready` when none is (orchestration
+  asset, "Agent User Manual on the board").
 
 Full health criteria, check commands, the real-incident failure-mode table,
 and the branch-protection trade-off:
