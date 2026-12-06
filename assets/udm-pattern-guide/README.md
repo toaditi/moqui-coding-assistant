@@ -14,5 +14,6 @@ here.
 | Status | Vol 3, ch 6 | `status.md` |
 | Roles | Vol 3, ch 2 and 3; Vol 1, ch 2 | `roles.md` |
 | Contact mechanisms | Vol 3, ch 7; Vol 1, ch 2 | `contact-mechanisms.md` |
+| Classification | Vol 3, ch 5; Vol 1, ch 2 and 3 | `classification.md` |
 
 More patterns are added one at a time, each with its own exam.
