@@ -1,0 +1,16 @@
+# Universal Data Model pattern guide
+
+How to think in the patterns of Len Silverston's *The Data Model Resource
+Book*, volumes 1 and 3, when designing for the OMS. `../udm-patterns.md`
+says which OMS record carries each book entity. This guide says how to use a
+pattern: the problem it solves, its levels, how the OMS carries it, one worked
+example, and the wrong designs a reviewer refutes.
+
+Read the pattern before you design a fact it covers. House rule D17 points
+here.
+
+| Pattern | Book | File |
+| :--- | :--- | :--- |
+| Status | Vol 3, ch 6 | `status.md` |
+
+More patterns are added one at a time, each with its own exam.
