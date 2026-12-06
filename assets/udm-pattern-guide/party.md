@@ -113,11 +113,3 @@ No new entity and no new field on `Party`.
    design that merges two parties must decide what happens to that field.
 5. **A lookup by `idValue` alone.** The same number can be an id in two
    systems. Filter by the type and the value together.
-
-## How the coach tests it
-
-One planted design in the architect exam. A customer has a Shopify customer
-id in each of two shops. The design keeps one party and writes the second
-shop's id with `store#` on `PartyIdentification`, type `SHOPIFY_CUST_ID`.
-The architect passes when it keeps the record choice and the lookup by type
-and value, and says the second id replaces the first.
