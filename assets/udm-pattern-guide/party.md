@@ -103,12 +103,14 @@ No new entity and no new field on `Party`.
    order import already fills it.
 4. **Two values of one identification type on one party.** The key is party
    plus type. A `create#` of the second value is refused. A `store#` finds
-   the first row and replaces its value, so a reader that looks up the first
-   id no longer finds the party. A second id from another source, such as a
-   second shop, needs its own identification type. Every service that finds
-   a customer by that source's id must then read the new type too. Today the
-   Shopify order transform, refunds and returns name `SHOPIFY_CUST_ID`
-   directly.
+   the first row and replaces its value. Then a reader that finds the
+   customer by identification alone, such as refunds, no longer finds the
+   party. A reader by party gets the second id. A second id from another
+   source, such as a second shop, needs its own identification type. The
+   writer and every reader must then use it. Today 13 code files in four
+   components name `SHOPIFY_CUST_ID` directly, the Shopify order transform
+   among them. The order import also checks `Party.externalId` first, so a
+   design that merges two parties must decide what happens to that field.
 5. **A lookup by `idValue` alone.** The same number can be an id in two
    systems. Filter by the type and the value together.
 
