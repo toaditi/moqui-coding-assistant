@@ -224,6 +224,21 @@ writing "the framework does not do X" or "nothing checks X", search the product
 components for the established pattern. Engine behaviour is not system
 behaviour, and a gap claim needs evidence of cost.
 
+**D18. An AI agent reads the application's stored data through GraphQL.** When
+an agent needs to read data this application stores, design a GraphQL read: the
+agent calls the `execute_query` tool of the `moqui-gql` component. If a type, an
+edge, a search key or a sort key is missing, add it in a `graphql/*.gql.xml`
+file: in `moqui-gql` for a product entity, in the connector or client component
+for an entity that component defines (D4). `moqui-gql` reads that folder in
+every component. Do not add a new MCP tool for the read, whether it calls a
+read-only service or reads an entity directly. A new MCP tool is for an action
+that changes data, or for a file's content. In a review, a new tool in a
+`*.mcp.xml` file that only reads stored data and returns no file content is a
+defect: name the GraphQL read that replaces it. Judge by what the tool's
+`<service>` or `<entity>` does. `effect="read"` marks most such tools, but
+`effect` may be left out. The rule is for new tools. One read surface serves
+every agent.
+
 ## Test data and local servers
 
 **T1. Test data is captured data, not code.** A scenario is a cleansed captured
@@ -261,3 +276,4 @@ Search your own diff for each of these. One hit is a rule broken.
 | a hand-written id of 100000 or more, or longer than 20 characters | F1 |
 | anything under `upgrade/` or a `ServiceJob` row, with no `UpgradeSteps.md` | F3 |
 | `paused="N"` on a new job | F4 |
+| a new `<tool` in a `*.mcp.xml` file that only reads stored data (a read-only `<service>`, or an `<entity>` element) and returns no file content; often `effect="read"` | D18 |
