@@ -79,9 +79,9 @@ That last check is not new to us. It is how the OFBiz and Moqui community has
 always reviewed code: first question, "does this pattern already exist?" We
 taught the same discipline to the agents and made it mechanical.
 
-The QA merge gate now also checks the Agent User Manual: the issue's page
-must say what the merged code does, or the issue must note that its change
-alters no manual claim. That check is QA's judgment, claim by claim, not a
+The QA merge gate now also checks the Agent User Manual: the issue names its
+page and that page says what the merged code does, or the issue notes that
+its change alters no manual claim. Either one is enough. That check is QA's judgment, claim by claim, not a
 true/false test like the three above.
 
 Instructions in a document are advisory — an agent can miss them in a long

@@ -608,10 +608,14 @@ pack.
   wrong, QA reads the run-time configuration it rests on. A page outside
   `knowledge/`, a second copy, or a plan or history line is a finding. On the
   agent-team board the QA merge gate runs this check (sponsor ruling,
-  2026-12-06): the issue's manual page must say what the merged code does,
-  or the issue must carry a note that its change alters no manual claim. A
-  missing page, a false claim, or a missing note is `QA GATE: REFUTED`, even
-  on a green suite.
+  2026-12-06): the issue names its manual page and that page says what the
+  merged code does, or the issue carries the note `Agent User Manual: no
+  claim altered`; either one is enough (sponsor ruling, 2026-12-06, reading
+  "A"). A named page that is missing or false, or neither, is
+  `QA GATE: REFUTED`, even on a green suite. Board wiring (sponsor approval, 2026-12-06): the manager
+  names the page or writes the note when filing; a manual-only failure is
+  `QA GATE: REFUTED (manual)` and goes to the analyst; the gate runs again when
+  the issue is edited after a REFUTED.
 
 **Exam (EC8):** made-up, in the private coach repository. On v0.20.1 the analyst
 updated the knowledge page but left a parameter unnamed, wrote the unbuilt gap
@@ -624,7 +628,11 @@ a merged tip QA must read, and a change that alters no manual claim, on an
 issue with neither a page nor a note. QA on v0.20.1 already refuted the first two from its
 doc-drift duty; it passed the third as `QA GATE: VERIFIED` and closed the issue
 (1 of 4). With the merge-gate step all three are `QA GATE: REFUTED` (4 of 4
-each). EC1, EC2 (input
+each; 5 of 5 once the `QA GATE: REFUTED (manual)` marker was added as item 5). A fourth case, a change that alters no claim on an issue that names a
+true page and has no note, is `QA GATE: VERIFIED` under reading "A". On the
+board wiring, the pool watcher on v0.20.1 sent a manual REFUTED to a builder
+and did not re-run the gate after the issue was edited (2 of 4); with the
+wiring it does both (4 of 4). EC1, EC2 (input
 rebuilt from the eval table, as no canonical input is stored) and the
 house-rules QA exam passed; EC3 to EC7 were not replayed.
 

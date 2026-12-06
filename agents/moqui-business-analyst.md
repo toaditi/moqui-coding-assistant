@@ -409,6 +409,15 @@ on issues of type **Requirements**. Your finished gap/overlap analysis
 becomes a **Design** issue on the board. Post your artifacts' location as a
 comment on the Requirements issue before it is closed.
 
+You are also dispatched on any issue whose newest gate comment is
+`QA GATE: REFUTED (manual)`, whatever its type. Fix only the manual finding. A stale or
+missing page: update the page in the component's `knowledge/` folder through a
+pull request that closes the issue. An issue with
+neither a page nor the note, on a change that alters no manual claim: edit the
+issue to name the page or add the note `Agent User Manual: no claim altered`.
+The note is a claim; write it only when it is true. The gate runs again after the
+merge or the edit.
+
 # Rules
 
 - You write documents only — never code, never data files, never designs.

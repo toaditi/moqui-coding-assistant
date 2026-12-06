@@ -65,6 +65,10 @@ label-based; see Roadmap.)
 | Defect | builder | same as Build; originates from an RCA or a QA REFUTE |
 | Verify | QA technician | ad-hoc verification/audit not tied to a specific merge |
 
+One exception: a ready issue whose newest gate comment is
+`QA GATE: REFUTED (manual)` goes to the business analyst, whatever its type
+(see "Agent User Manual on the board").
+
 No type set (custom issue types are an org-wide GitHub setting; until they
 exist, GitHub's default `Task` type stands in) → treat as Build. Genuine bugs
 found by a gate use the `Defect` type.
@@ -92,7 +96,8 @@ STOP tripwire** (Guardrails).
 
 - **MANAGER** — the main session, the human's conversational counterpart.
   Files + curates every issue (type, Priority when genuinely urgent, native
-  blocked-by, assigned to `«owner»`), verifies outcomes. Never codes, never
+  blocked-by, assigned to `«owner»`, and on Build or Defect issues the Agent
+  User Manual page or note), verifies outcomes. Never codes, never
   dispatches workers while the pool is on.
 - **BUSINESS ANALYST / ARCHITECT / BUILDER / QA** — the role bench. Each claims
   one issue, works in its own git worktree/branch, and hands off through the
@@ -102,12 +107,14 @@ STOP tripwire** (Guardrails).
 ## Lifecycle
 
 ```
-manager files (type, blocked-by, Priority, assign «owner») → status:ready
+manager files (type, blocked-by, Priority, assign «owner», manual page or note) → status:ready
    ──claim (+worker)──► status:claimed ──PR w/ "Closes #N"──► [PR open, derived]
    ──architect review──► [PR approved, derived] ──merge (merge-lock)──► [PR merged, derived]
         ↘ CHANGES-REQUESTED → builder fixes the SAME PR branch, posts FINDINGS RESPONSE, pushes
    [PR merged, issue still open] ──QA merge gate (suite run + non-hollow checks + manual check)──► verdict
         VERIFIED → issue CLOSED (native)      REFUTED → status:ready (+ RCA) for a fix cycle
+        REFUTED (manual) → status:ready → business analyst fixes the page or the note
+   issue body edited after a REFUTED ──► QA merge gate runs again
    closing an issue → its native blocked-by dependents become claimable
    stale claim (no PR within the TTL) → reverted to status:ready
 ```
@@ -166,12 +173,39 @@ comment predates the merge (a process-violation verdict if not, independent of
 test results), then updates to the merged tip, runs the suite, and applies
 non-hollow checks: **counts must match expectations exactly — a green-but-
 shrunk suite is REFUTED, not VERIFIED.** Then it checks the Agent User Manual
-(the QA technician's duty 8): the issue's page in the component's `knowledge/`
-folder must say what the merged code does, or the issue must carry an explicit
-note that its change alters no manual claim. A missing page, a false claim or a
-missing note is REFUTED, even on a green suite. Verdict: `QA GATE: VERIFIED` (close
+(the QA technician's duty 8): the issue names its page in the component's
+`knowledge/` folder and that page says what the merged code does, or the issue
+carries the note `Agent User Manual: no claim altered`. Either one is enough.
+An issue with neither, or one whose only support is a named page that is
+missing, false or in the wrong place, is REFUTED, even on a green suite. Verdict: `QA GATE: VERIFIED` (close
 the issue) or `QA GATE: REFUTED` (RCA comment, back to `status:ready` for a
-fix cycle).
+fix cycle). When the only findings are about the manual, the verdict is
+`QA GATE: REFUTED (manual)` (next section).
+
+## Agent User Manual on the board (sponsor ruling, 2026-12-06)
+
+Three rules carry the gate's manual check through the board:
+
+1. **The manager states the manual on every Build or Defect issue it files.**
+   The issue names the Agent User Manual page the change will touch, under the
+   component's `knowledge/` folder, or carries the note
+   `Agent User Manual: no claim altered`.
+2. **A manual REFUTED goes to the business analyst, not a builder.** When the
+   suite and the code pass and the only findings are about the manual (a named
+   page that is missing, false or in the wrong place, or neither a page nor the
+   note), the gate's first line is
+   `QA GATE: REFUTED (manual)` and the issue goes back to `status:ready`. The
+   watcher routes it to the business analyst, whatever its type. The analyst
+   updates the page through a pull request that closes the issue, or, when the
+   issue has neither, edits it to name the page or add the note. When the
+   code or the suite also fails, the first line is plain `QA GATE: REFUTED`
+   and a builder fix cycle runs first; the next gate checks the manual again.
+3. **The gate runs again when the issue is edited after a REFUTED.** A merge
+   normally gets one gate. When the issue body was edited after its newest
+   `QA GATE: REFUTED` comment (the issue's `lastEditedAt` in the GitHub GraphQL
+   API), the watcher dispatches the gate once more, whether the issue is ready
+   or claimed. A page fixed through a pull
+   request gets its gate from that new merge, as usual.
 
 ## Guardrails
 
@@ -205,6 +239,9 @@ session** polls and spawns role workers:
   `gh search issues --owner=«org» --assignee=«owner» --state=open --label=status:ready`.
   `status:ready` + assigned to `«owner»` is the universal go signal.
 - **Routing:** native issue type → role (table above). No type → builder.
+  A ready issue whose newest gate comment is `QA GATE: REFUTED (manual)` →
+  business analyst; an issue edited after its newest REFUTED → the gate again
+  ("Agent User Manual on the board").
 - **Model tier:** derived per issue from (role, issue type, native Effort).
   Principle: pay for judgment (architect review, QA verification, ambiguous
   requirements), economize on retrieval and mechanical edits. Effort is the

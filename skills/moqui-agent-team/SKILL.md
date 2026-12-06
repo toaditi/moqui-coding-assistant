@@ -52,7 +52,8 @@ gh label create "status:blocked" --repo "<issue-repo>" --color D93F0B --descript
    gate), enforces the WIP limit (≤ 3 claimed at once), and does no issue
    work itself.
 7. **File the first issue** with the user: title, type, assign to `«owner»`,
-   add `status:ready`. Watch the pool claim it.
+   add `status:ready`. A Build or Defect issue also names its Agent User
+   Manual page, or carries the note `Agent User Manual: no claim altered`. Watch the pool claim it.
 
 ## Operating checks (when "the pool is stuck")
 
@@ -64,9 +65,11 @@ gh label create "status:blocked" --repo "<issue-repo>" --color D93F0B --descript
   revert the other.
 - Merged but not closed → the QA merge gate has not run or REFUTED; read the
   issue's `QA GATE:` comment. The gate refutes a failing or shrunk suite, and
-  also a missing Agent User Manual page, a page that does not match the merged
-  code, or an issue with neither a page nor a note that its change alters no
-  manual claim.
+  also an Agent User Manual page the issue names that is missing or does not
+  match the merged code, or an issue with neither a named page nor the note
+  `Agent User Manual: no claim altered` (either one is enough). `QA GATE: REFUTED (manual)` goes to the business analyst, and
+  the gate runs again once the issue is edited (orchestration asset, "Agent
+  User Manual on the board").
 
 Full health criteria, check commands, the real-incident failure-mode table,
 and the branch-protection trade-off:
