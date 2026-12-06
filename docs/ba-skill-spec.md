@@ -647,7 +647,7 @@ rule, passed only the two control items (2 of 5); with the rules both pass
 already refuted a false note and a new page without its row from the data it
 was shown, so those two cases are regression guards. EC1, EC2 (input
 rebuilt from the eval table, as no canonical input is stored) and the
-house-rules QA exam passed. Replays on v0.22.0 (record in the private coach
+house-rules QA exam passed. Replays on this branch (record in the private coach
 repository): EC3, now with a stored briefing, scored 3 of 5; the analyst did
 not chase "somehow" to how orders reach the store today (E3), and asked two or
 three questions in several turns (E1). EC4 round 1 avoided the 8-question
