@@ -66,10 +66,11 @@ gh label create "status:blocked" --repo "<issue-repo>" --color D93F0B --descript
 - Merged but not closed → the QA merge gate has not run or REFUTED; read the
   issue's `QA GATE:` comment. The gate refutes a failing or shrunk suite, and
   also an Agent User Manual page the issue names that is missing or does not
-  match the merged code, or an issue with neither a named page nor the note
-  `Agent User Manual: no claim altered` (either one is enough). `QA GATE: REFUTED (manual)` goes to the business analyst, and
-  the gate runs again once the issue is edited (orchestration asset, "Agent
-  User Manual on the board").
+  match the merged code, a false `Agent User Manual: no claim altered` note, a
+  new page without its knowledge topic row, or an issue with neither a named
+  page nor the note (either one is enough). `QA GATE: REFUTED (manual)` goes to
+  the business analyst, and the gate runs again at once when the issue is
+  edited (orchestration asset, "Agent User Manual on the board").
 
 Full health criteria, check commands, the real-incident failure-mode table,
 and the branch-protection trade-off:

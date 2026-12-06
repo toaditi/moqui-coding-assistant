@@ -599,7 +599,9 @@ pack.
   its run-time configuration decide what is built, and a difference from the
   story goes to the Expert User as a question. Plans, designs, wishes, unbuilt
   gaps and history stay in `docs/`. A feature is not done until its page says
-  what the code now does; the analyst then hands it to QA.
+  what the code now does; the analyst then hands it to QA. A new page carries
+  its knowledge topic row, the same in seed and upgrade data, in the same pull
+  request (sponsor ruling, 2026-12-06).
 - **G19. QA checks every manual claim before the feature counts as done.**
   Each claim against the code on main and the running system, with a verdict
   and its proof. A claim that matches the code is VERIFIED even when the story
@@ -611,18 +613,23 @@ pack.
   2026-12-06): the issue names its manual page and that page says what the
   merged code does, or the issue carries the note `Agent User Manual: no
   claim altered`; either one is enough (sponsor ruling, 2026-12-06, reading
-  "A"). A named page that is missing or false, or neither, is
-  `QA GATE: REFUTED`, even on a green suite. Board wiring (sponsor approval, 2026-12-06): the manager
-  names the page or writes the note when filing; a manual-only failure is
-  `QA GATE: REFUTED (manual)` and goes to the analyst; the gate runs again when
-  the issue is edited after a REFUTED.
+  "A"). QA checks both (sponsor ruling, 2026-12-06, "yes check it"): a named
+  page that is missing or false, a note that the change makes false, or
+  neither, is `QA GATE: REFUTED`, even on a green suite. Board wiring (sponsor
+  approval, 2026-12-06): the manager names the page or writes the note when
+  filing; a manual-only failure is `QA GATE: REFUTED (manual)` and goes to the
+  analyst; the gate runs again at once when the issue is edited after a
+  REFUTED, even while a pull request is open or a builder holds the issue
+  ("no, don't wait"). A new page carries its knowledge topic row, identical in
+  seed and upgrade data, in the analyst's own pull request, and QA checks the
+  row (sponsor ruling, 2026-12-06, "yes").
 
 **Exam (EC8):** made-up, in the private coach repository. On v0.20.1 the analyst
 updated the knowledge page but left a parameter unnamed, wrote the unbuilt gap
 as "not yet" and "planned for phase 2", and did not hand the page to QA as a
 check before done (4 of 7). QA accepted a history line, called a true claim
 UNTESTABLE because the story disagreed, and did not reject a page placed in
-`docs/` (3 of 6). On v0.20.2 both passed (7 of 7, 6 of 6). Three merge-gate
+`docs/` (3 of 6). On v0.26.0 both passed (7 of 7, 6 of 6). Three merge-gate
 cases followed the 2026-12-06 ruling: a stale page handed to QA, a stale page in
 a merged tip QA must read, and a change that alters no manual claim, on an
 issue with neither a page nor a note. QA on v0.20.1 already refuted the first two from its
@@ -632,7 +639,13 @@ each; 5 of 5 once the `QA GATE: REFUTED (manual)` marker was added as item 5). A
 true page and has no note, is `QA GATE: VERIFIED` under reading "A". On the
 board wiring, the pool watcher on v0.20.1 sent a manual REFUTED to a builder
 and did not re-run the gate after the issue was edited (2 of 4); with the
-wiring it does both (4 of 4). EC1, EC2 (input
+wiring it does both (4 of 4). After the rulings of the same day on the note, the
+re-gate and the topic row: on v0.20.1 the analyst left a new page's topic row
+to a builder (2 of 5), and the watcher, which had no manual routing or re-gate
+rule, passed only the two control items (2 of 5); with the rules both pass
+(5 of 5). QA on v0.20.1
+already refuted a false note and a new page without its row from the data it
+was shown, so those two cases are regression guards. EC1, EC2 (input
 rebuilt from the eval table, as no canonical input is stored) and the
 house-rules QA exam passed; EC3 to EC7 were not replayed.
 

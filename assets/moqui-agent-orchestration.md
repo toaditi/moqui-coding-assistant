@@ -175,9 +175,12 @@ non-hollow checks: **counts must match expectations exactly — a green-but-
 shrunk suite is REFUTED, not VERIFIED.** Then it checks the Agent User Manual
 (the QA technician's duty 8): the issue names its page in the component's
 `knowledge/` folder and that page says what the merged code does, or the issue
-carries the note `Agent User Manual: no claim altered`. Either one is enough.
-An issue with neither, or one whose only support is a named page that is
-missing, false or in the wrong place, is REFUTED, even on a green suite. Verdict: `QA GATE: VERIFIED` (close
+carries the note `Agent User Manual: no claim altered`. Either one is enough,
+but both are checked: a named page that is missing, false or in the wrong
+place is REFUTED even when the note is there, and the note is false when the
+merged change alters any manual claim. A false note, a new page without its
+knowledge topic row, or an issue with neither is REFUTED too, even on a green
+suite. Verdict: `QA GATE: VERIFIED` (close
 the issue) or `QA GATE: REFUTED` (RCA comment, back to `status:ready` for a
 fix cycle). When the only findings are about the manual, the verdict is
 `QA GATE: REFUTED (manual)` (next section).
@@ -192,20 +195,28 @@ Three rules carry the gate's manual check through the board:
    `Agent User Manual: no claim altered`.
 2. **A manual REFUTED goes to the business analyst, not a builder.** When the
    suite and the code pass and the only findings are about the manual (a named
-   page that is missing, false or in the wrong place, or neither a page nor the
-   note), the gate's first line is
+   page that is missing, false or in the wrong place, a false note, a new page
+   without its topic row, or neither a page nor the note), the gate's first
+   line is
    `QA GATE: REFUTED (manual)` and the issue goes back to `status:ready`. The
-   watcher routes it to the business analyst, whatever its type. The analyst
-   updates the page through a pull request that closes the issue, or, when the
-   issue has neither, edits it to name the page or add the note. When the
+   watcher routes it to the business analyst, whatever its type. For a page
+   finding or a false note, the analyst fixes the page, or adds a missing topic
+   row, through a pull request that closes the issue (a new page carries its
+   `moqui.ai.AiKnowledgeTopic` row in that same pull request, identical in seed
+   data and upgrade data: sponsor ruling, 2026-12-06), names the page on the
+   issue and removes a false note. When the change alters no manual claim and
+   the issue has neither, the analyst edits it to name the page or add the
+   note. When the
    code or the suite also fails, the first line is plain `QA GATE: REFUTED`
    and a builder fix cycle runs first; the next gate checks the manual again.
 3. **The gate runs again when the issue is edited after a REFUTED.** A merge
    normally gets one gate. When the issue body was edited after its newest
    `QA GATE: REFUTED` comment (the issue's `lastEditedAt` in the GitHub GraphQL
-   API), the watcher dispatches the gate once more, whether the issue is ready
-   or claimed. A page fixed through a pull
-   request gets its gate from that new merge, as usual.
+   API), the watcher dispatches the gate once more, at once: whether the issue
+   is ready or claimed, and even while a pull request for it is open or a
+   builder holds it (sponsor ruling, 2026-12-06: no wait). A failing re-run is
+   expected; it stays visible on the issue until the fix merges. A page fixed
+   through a pull request also gets its gate from that new merge, as usual.
 
 ## Guardrails
 

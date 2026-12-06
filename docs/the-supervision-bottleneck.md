@@ -81,7 +81,8 @@ taught the same discipline to the agents and made it mechanical.
 
 The QA merge gate now also checks the Agent User Manual: the issue names its
 page and that page says what the merged code does, or the issue notes that
-its change alters no manual claim. Either one is enough. That check is QA's judgment, claim by claim, not a
+its change alters no manual claim. Either one is enough, and QA checks the
+note as well as the page. That check is QA's judgment, claim by claim, not a
 true/false test like the three above.
 
 Instructions in a document are advisory — an agent can miss them in a long

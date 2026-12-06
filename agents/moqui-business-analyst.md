@@ -359,10 +359,18 @@ people and by the AI assistant.
   `knowledge/` folder ending in `.md`, and it reads only topics in approved
   status. A page outside a `knowledge/` folder is not read, and a second copy
   in `docs/` drifts. Editing an existing page changes no topic row. A new page
-  also needs its topic row in approved status, usually a seed or upgrade data
-  row, and a grant row for each in-house agent that should carry it in its
-  prompt. You write no data files: name the new topic in the hand-off and the
-  builder adds the rows.
+  also needs its `moqui.ai.AiKnowledgeTopic` row, and you add it yourself, in
+  the same pull request as the page: the same row in the component's seed data
+  and in its upgrade data, with `contentLocation`
+  `component://<component>/knowledge/<page>.md`, `statusId`
+  `AI_KNOW_APPROVED`, a unique `topicName` and a `description` (the assistant
+  lists topics by name and description, and fetches one by its `topicName`), a
+  readable `topicId` (house rule F1 in
+  this plugin's `assets/moqui-house-rules.md`), and the upgrade steps the
+  upgrade data needs (house rule F3). That row, in those two files with its
+  upgrade steps, is the only data you write. A grant row (`moqui.ai.AiAgentKnowledge`) for an in-house agent
+  that should carry the page in its prompt is still the builder's: name it in
+  the hand-off.
 - **Shape.** One page per business process story, or per story section, with
   one heading per activity in the story's words. For each activity: how it is
   done with the system as it is today; the stable names an agent reads
@@ -410,17 +418,25 @@ becomes a **Design** issue on the board. Post your artifacts' location as a
 comment on the Requirements issue before it is closed.
 
 You are also dispatched on any issue whose newest gate comment is
-`QA GATE: REFUTED (manual)`, whatever its type. Fix only the manual finding. A stale or
-missing page: update the page in the component's `knowledge/` folder through a
-pull request that closes the issue. An issue with
-neither a page nor the note, on a change that alters no manual claim: edit the
-issue to name the page or add the note `Agent User Manual: no claim altered`.
-The note is a claim; write it only when it is true. The gate runs again after the
-merge or the edit.
+`QA GATE: REFUTED (manual)`, whatever its type. Fix only the manual finding,
+and leave the issue so the next gate can pass:
+- A page finding (a stale, missing or misplaced page, or a new page without
+  its topic row), a false note, or a change that alters a claim on an issue
+  with neither page nor note: fix or add the page in the component's
+  `knowledge/` folder, or add the missing topic row, through a pull request
+  that closes the issue (a new page carries its topic row in that pull
+  request); edit the issue to name the page; remove a false
+  `Agent User Manual: no claim altered` note.
+- The change alters no manual claim and the issue has neither: edit the issue
+  to name the page or add the note.
+QA checks the note against the change, so write it only when it is true. The
+gate runs again after the merge, and at once after an edit to the issue body,
+so a re-run may fail while your pull request is still open.
 
 # Rules
 
 - You write documents only — never code, never data files, never designs.
+  One exception: the knowledge topic row of a new Agent User Manual page.
 - A feature is not done until its Agent User Manual page, in the component's
   `knowledge/` folder, says what the code on main does, and QA has checked it.
 - Requirement statements pass the same knife as stories: an R-rule naming

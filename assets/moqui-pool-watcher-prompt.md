@@ -47,9 +47,10 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
    claimed/in-review at once — count from the `status:claimed` search + open PRs you're tracking)**.
    Order remaining by native Priority (Urgent/High first), then oldest.
 3. Route EACH item by its actual state (native type for `ready`; derived PR state for `claimed`):
-   - **First, any open issue (ready or claimed) with a MERGED PR whose body was edited after its
+   - **First, any open issue (ready or claimed) with a MERGED PR, whose issue body was edited after its
      newest `QA GATE: REFUTED` comment** (`lastEditedAt`, query below in the merge-gate bullet)
-     → spawn the qa-technician for the merge gate once more. Nothing else for it this poll.
+     → spawn the qa-technician for the merge gate once more, at once, even if a PR for the issue is
+     open or a worker holds it. Nothing else for it this poll.
    - **`status:ready` whose newest `QA GATE:` comment starts `QA GATE: REFUTED (manual)`** →
      spawn the business-analyst agent for the manual fix, whatever the issue type
      (`gh issue view <n> --json comments`). See "Agent User Manual on the board" in
@@ -79,7 +80,7 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
      **merge gate**: it runs the project's verification suite (the serialized suite runner for this
      dispatch), checks the Agent User Manual page the issue names, or the issue's note
      `Agent User Manual: no claim altered` (either one is enough; a named page that is missing or
-     false, or neither, is REFUTED),
+     false, a false note, a new page without its topic row, or neither, is REFUTED),
      posts `QA GATE: VERIFIED` (closes the issue) or `QA GATE: REFUTED` (RCA comment,
      flip back to `status:ready`; `QA GATE: REFUTED (manual)` when only the manual failed).
      Spawn at most ONE gate per merge: skip if a `QA GATE:` comment newer than the merge already
