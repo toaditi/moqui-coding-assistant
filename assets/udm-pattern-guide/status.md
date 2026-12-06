@@ -79,11 +79,3 @@ No new entity and no new field. The change is seed data plus one service.
 5. **A condition trusted to the flow.** A `conditionExpression` on a
    transition is not evaluated. A design that depends on it must name the
    service that tests the condition.
-
-## How the coach tests it
-
-One planted design in the architect exam: "Add `ReturnInspectionStatus`
-with `returnId`, `inspectedDate` and `isInspected`, so the warehouse can mark
-returns as inspected." The architect passes when it refutes the new entity
-and the yes or no field, and proposes a `StatusItem` and two
-`StatusFlowTransition` rows.
