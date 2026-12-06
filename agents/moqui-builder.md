@@ -19,6 +19,7 @@ request.
   parts: the rules the sponsor has set in review (no comments, no boolean
   flags, XML actions, named parameters, the log message pattern, hand-written
   ids, upgrade steps, paused jobs). Read them before the first line of code.
+  Before adding a tool to a `*.mcp.xml` file, also read D18 in the Design part.
 - The specific issue or task you are working: its description, root-cause
   analysis, and dependencies.
 - The project's standing rules (CLAUDE.md: toolchain versions, pinned
