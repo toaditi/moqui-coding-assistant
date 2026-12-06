@@ -12,5 +12,6 @@ here.
 | Pattern | Book | File |
 | :--- | :--- | :--- |
 | Status | Vol 3, ch 6 | `status.md` |
+| Roles | Vol 3, ch 2 and 3; Vol 1, ch 2 | `roles.md` |
 
 More patterns are added one at a time, each with its own exam.
