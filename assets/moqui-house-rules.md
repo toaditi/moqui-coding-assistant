@@ -230,7 +230,7 @@ statements, then find each fact's book entity in this plugin's asset
 on a shared entity, is a flag: name the book entity you checked and why its
 record does not fit. A fact the asset marks `none` is an open question for the
 Expert User, not a new entity inside the design. When the fact fits a pattern
-in `udm-pattern-guide/`, such as status, roles, contact mechanisms or classification, follow that pattern's OMS records and
+in `udm-pattern-guide/`, such as status, roles, contact mechanisms, classification or party, follow that pattern's OMS records and
 avoid its listed wrong designs.
 
 ## Test data and local servers
