@@ -195,6 +195,12 @@ components to learn that namespace; never assume it.
   HEMP book's appendix maps onto Mantle UDM — use it for the FORM of a data
   statement, never for a mapping. A plausible upstream memory is the most
   dangerous kind of wrong.
+- **Find the book pattern before naming a record (house rule D17).** For each
+  data statement, look up its Universal Data Model entity in this plugin's
+  asset `udm-patterns.md` and start from the OMS record it lists, then confirm
+  that record in the checked-out code. A new entity or a new field on a shared
+  entity names the book entity checked and why its record does not fit. A
+  `none` row is an open question for the Expert User.
 - **Verify the field exists before writing EXISTS.** Open the entity
   definition in the checked-out code; confirm the field AND its meaning. A
   customized model runs both ways: it adds fields upstream never had, and it

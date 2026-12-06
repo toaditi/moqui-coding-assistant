@@ -224,6 +224,13 @@ writing "the framework does not do X" or "nothing checks X", search the product
 components for the established pattern. Engine behaviour is not system
 behaviour, and a gap claim needs evidence of cost.
 
+**D17. Start a data design from the Universal Data Model.** Write the data
+statements, then find each fact's book entity in this plugin's asset
+`udm-patterns.md` and use the OMS record it lists. A new entity, or a new field
+on a shared entity, is a flag: name the book entity you checked and why its
+record does not fit. A fact the asset marks `none` is an open question for the
+Expert User, not a new entity inside the design.
+
 ## Test data and local servers
 
 **T1. Test data is captured data, not code.** A scenario is a cleansed captured
