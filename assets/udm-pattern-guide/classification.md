@@ -81,11 +81,3 @@ No new entity, no new field and no new category.
    `productCategoryId = 'PREORDER_CAT'`. A group's job in a store is its
    catalog link type. Find it through the store's catalog and the link type,
    so a store can use its own group and the dates on the link apply.
-
-## How the coach tests it
-
-One planted design in the architect exam. It checks whether a product is
-on pre-order by reading `ProductCategoryMember` with a date filter, where
-`productCategoryId` is the fixed value `PREORDER_CAT`. The architect passes
-when it keeps the dated member read and asks for the group to be found
-through the store's catalog and the `PCCT_PREORDR` link type.

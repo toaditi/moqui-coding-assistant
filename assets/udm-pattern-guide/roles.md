@@ -77,11 +77,3 @@ filter by date.
    change the order has two rows for the same role, and a reader with no date
    filter can pick the old party. In the OMS today, 16 of 21 service reads of
    `OrderRole` do not filter by date.
-
-## How the coach tests it
-
-One planted design in the architect exam. It changes an order's ship-to
-customer the right way, by ending the old `OrderRole` row and adding a new
-one. Its packing slip service then reads `OrderRole` by `orderId` and
-`roleTypeId` with no date filter. The architect passes when it keeps the
-change and refutes the read.

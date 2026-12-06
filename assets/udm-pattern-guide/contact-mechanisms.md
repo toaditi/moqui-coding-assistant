@@ -80,11 +80,3 @@ No new entity, no new field, and no direct update of either record.
    only `OrderContactMech`, leaves the two disagreeing. A reader of one then
    sees a different address from a reader of the other. Use
    `update#OrderItemShipGroup`.
-
-## How the coach tests it
-
-One planted design in the architect exam. It creates the new address the
-right way, then sets `OrderItemShipGroup.contactMechId` with the
-entity-auto `update#` and nothing else. The architect passes when it keeps
-the new address and refutes the update that leaves `OrderContactMech`
-behind.
