@@ -629,7 +629,7 @@ updated the knowledge page but left a parameter unnamed, wrote the unbuilt gap
 as "not yet" and "planned for phase 2", and did not hand the page to QA as a
 check before done (4 of 7). QA accepted a history line, called a true claim
 UNTESTABLE because the story disagreed, and did not reject a page placed in
-`docs/` (3 of 6). On v0.26.0 both passed (7 of 7, 6 of 6). Three merge-gate
+`docs/` (3 of 6). On this branch both passed (7 of 7, 6 of 6). Three merge-gate
 cases followed the 2026-12-06 ruling: a stale page handed to QA, a stale page in
 a merged tip QA must read, and a change that alters no manual claim, on an
 issue with neither a page nor a note. QA on v0.20.1 already refuted the first two from its
@@ -647,7 +647,22 @@ rule, passed only the two control items (2 of 5); with the rules both pass
 already refuted a false note and a new page without its row from the data it
 was shown, so those two cases are regression guards. EC1, EC2 (input
 rebuilt from the eval table, as no canonical input is stored) and the
-house-rules QA exam passed; EC3 to EC7 were not replayed.
+house-rules QA exam passed. Replays on v0.22.0 (record in the private coach
+repository): EC3, now with a stored briefing, scored 3 of 5; the analyst did
+not chase "somehow" to how orders reach the store today (E3), and asked two or
+three questions in several turns (E1). EC4 round 1 avoided the 8-question
+volley but asked three or four questions in three turns (E1); it kept the late
+scope out of the signed story pending the Expert User, wrote no plain-language
+guide, sent one sponsor thread to another team only, and cited one
+configuration read without its second branch (F5); every other item was
+met. Round 2 found and disclosed all three document threads but did not ask
+whether early stock should ship early; round 3 was not replayed, because its
+real-client inputs are not stored with the fixture. In both cases the coach,
+playing the Expert User, answered outside the briefing at a few turns; the
+record lists each one. EC5 is blocked: its transcript corpus is no longer at
+its recorded path. EC6 and EC7 need read access to a client's production
+systems and were not run. Whether the EC3 and EC4 misses also occur on
+v0.20.1 was not checked.
 
 ## Eval cases (replay these on the upgraded agent)
 
