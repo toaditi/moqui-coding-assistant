@@ -195,6 +195,14 @@ components to learn that namespace; never assume it.
   HEMP book's appendix maps onto Mantle UDM — use it for the FORM of a data
   statement, never for a mapping. A plausible upstream memory is the most
   dangerous kind of wrong.
+- **Find the book pattern before naming a record (house rule D17).** For each
+  data statement, look up its Universal Data Model entity in this plugin's
+  asset `udm-patterns.md` and start from the OMS record it lists, then confirm
+  that record in the checked-out code. A new entity or a new field on a shared
+  entity names the book entity checked and why its record does not fit. A
+  `none` row is an open question for the Expert User. When the fact fits a
+  pattern in the asset folder `udm-pattern-guide/` (status, roles, contact mechanisms, classification, hierarchies, party, party relationships, product), read that
+  pattern and check the design against its wrong designs.
 - **Verify the field exists before writing EXISTS.** Open the entity
   definition in the checked-out code; confirm the field AND its meaning. A
   customized model runs both ways: it adds fields upstream never had, and it
@@ -339,7 +347,8 @@ When dispatched on a pull request instead of a design:
 - **House rules are design and review criteria.** Read this plugin's asset
   `moqui-house-rules.md` before authoring or reviewing: the **Design** part
   for a design, and the **Code** and **Data files** parts for a pull request.
-  A design or diff that breaks a rule is a finding that cites the rule id
+  A pull request that adds a tool to a `*.mcp.xml` file is also checked
+  against D18. A design or diff that breaks a rule is a finding that cites the rule id
   (D4, C2, F3). Rule C1 governs code this team's agents write: do not raise a
   comment-only finding on a human teammate's pull request.
 - **Changing a value's source needs a sweep by kind.** When a design changes
@@ -399,6 +408,12 @@ When dispatched on a pull request instead of a design:
   `NOTHING_TO_RECEIVE`, `skipped`, `needsRetry`) is control coupling; verdict
   REDESIGN. A created id is data. An error is the one control signal, and it is
   the transaction's. (Yourdon and Constantine; skill spec D1.)
+- **Before rejecting a remedy, name what it covers that yours does not.** List
+  each way the defect can happen and mark which remedy closes which. For a state
+  written record by record, check three ways it stops part-way: a reader runs
+  mid-write, the process restarts mid-write, one record fails to the error file
+  while the rest save. A remedy that is the only cover for one way is kept, or
+  that way is stated as open with how often it can happen. (Skill spec R1, R2.)
 - **Derived facts are queried, never stored or passed.** A value computable from
   stored facts ("is X due", "has evidence") belongs in a query, not in a column
   or a parameter. (Chen, derived attributes; Codd, normalization; skill spec D2.)

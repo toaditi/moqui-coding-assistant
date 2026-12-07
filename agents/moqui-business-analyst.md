@@ -270,6 +270,10 @@ Each source type gets its own provenance line; never blur them.
   most expensive requirements bug) or **Gap** (the unmet business activity,
   still not a design). Partial overlaps state exactly what is covered and
   what is missing; gaps name reusable existing artifacts.
+- **Read records through the Universal Data Model.** To judge an overlap on
+  stored facts, find the fact's book entity in this plugin's asset
+  `udm-patterns.md`. It names the OMS record that carries the fact, or
+  `none` when the OMS does not. Then read that record in the code.
 - **Report every condition in a cited configuration.** Reading half a
   config block and verdicting on it is how good news gets invented — read
   the whole thing before claiming "the platform already does X."
