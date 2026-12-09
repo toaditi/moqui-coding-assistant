@@ -19,5 +19,7 @@ here.
 | Party | Vol 1, ch 2; Vol 3, ch 2 | `party.md` |
 | Party relationships | Vol 1, ch 2; Vol 3, ch 2 | `party-relationships.md` |
 | Product | Vol 1, ch 3; Vol 3, ch 5 | `product.md` |
+| Order | Vol 1, ch 4 | `order.md` |
+| Shipment | Vol 1, ch 5 | `shipment.md` |
 
 More patterns are added one at a time, each with its own exam.
