@@ -7,7 +7,7 @@ and several were corrections more than once.
 
 Read the part for your role before you write or review anything:
 
-- Builder: **Code** and **Data files**. Run the self-check at the end before the PR.
+- Builder: **Code** and **Data files**, and D18 before adding an MCP tool. Run the self-check at the end before the PR.
 - Architect: **Design**, and use **Code** and **Data files** as review criteria.
 - QA Technician: **Test data and local servers**, and use the rest to judge a "done" claim.
 
@@ -224,6 +224,28 @@ writing "the framework does not do X" or "nothing checks X", search the product
 components for the established pattern. Engine behaviour is not system
 behaviour, and a gap claim needs evidence of cost.
 
+**D17. Start a data design from the Universal Data Model.** Write the data
+statements, then find each fact's book entity in this plugin's asset
+`udm-patterns.md` and use the OMS record it lists. A new entity, or a new field
+on a shared entity, is a flag: name the book entity you checked and why its
+record does not fit. A fact the asset marks `none` is an open question for the
+Expert User, not a new entity inside the design. When the fact fits a pattern
+in `udm-pattern-guide/`, such as status, roles, contact mechanisms, classification, hierarchies, party, party relationships or product, follow that pattern's OMS records and
+avoid its listed wrong designs.
+
+**D18. An AI agent reads the application's data through GraphQL.** When an
+agent needs to read this application's data, design a GraphQL read: the agent
+calls the `execute_query` tool of the `moqui-gql` component. If the schema lacks
+a type, an edge, a search key or a sort key, add it. A computed read becomes a
+root query backed by the read-only service (`root-query service="true"`). Do
+not add a new MCP tool for the read, whether it calls a read-only service or
+reads an entity directly. A new MCP tool is for an action that changes data, or
+for a file's content. In a review, a new tool in a `*.mcp.xml` file that only
+reads this application's data and returns no file content is a defect: name the
+GraphQL read that replaces it. Judge by what the tool's `<service>` or
+`<entity>` does. `effect="read"` marks most such tools, but `effect` may be left
+out. The rule is for new tools. One read surface serves every agent.
+
 ## Test data and local servers
 
 **T1. Test data is captured data, not code.** A scenario is a cleansed captured
@@ -261,3 +283,4 @@ Search your own diff for each of these. One hit is a rule broken.
 | a hand-written id of 100000 or more, or longer than 20 characters | F1 |
 | anything under `upgrade/` or a `ServiceJob` row, with no `UpgradeSteps.md` | F3 |
 | `paused="N"` on a new job | F4 |
+| a new `<tool` in a `*.mcp.xml` file (then check it against D18) | D18 |
