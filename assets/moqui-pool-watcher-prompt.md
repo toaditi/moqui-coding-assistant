@@ -26,6 +26,8 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
   (`gh issue view <n> --json issueType`, or the type shown in search results):
   Requirements→business-analyst, Design→architect, Build/Defect→builder, Verify→qa-technician.
   No type set → treat as Build (builder) and note it for the manager to fix.
+  One exception, before the type: a ready issue whose newest `QA GATE:` comment starts
+  `QA GATE: REFUTED (manual)` goes to the business analyst (routing step 3).
 - **Queue order** among ready issues comes from the native Priority field (Urgent/High/Medium/Low).
 - **PR state** (open/approved/merged) comes from the linked PR (via `Closes #N`) and its review
   comments — see routing step 3 below.
@@ -45,7 +47,17 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
    claimed/in-review at once — count from the `status:claimed` search + open PRs you're tracking)**.
    Order remaining by native Priority (Urgent/High first), then oldest.
 3. Route EACH item by its actual state (native type for `ready`; derived PR state for `claimed`):
-   - **`status:ready`**, route by native issue type:
+   - **First, any open issue (ready or claimed) with a MERGED PR, whose issue body was edited after its
+     newest `QA GATE: REFUTED` comment** (`lastEditedAt`, query below in the merge-gate bullet)
+     → spawn the qa-technician for the merge gate once more, at once, even if a PR for the issue is
+     open or a worker holds it. If it refutes again, the gate keeps the claim while a PR for the
+     issue is open (that PR's merge re-gates) and flips to `status:ready` when none is open
+     (orchestration asset, rule 3 of "Agent User Manual on the board"). Nothing else for it this poll.
+   - **`status:ready` whose newest `QA GATE:` comment starts `QA GATE: REFUTED (manual)`** →
+     spawn the business-analyst agent for the manual fix, whatever the issue type
+     (`gh issue view <n> --json comments`). See "Agent User Manual on the board" in
+     `moqui-agent-orchestration.md`.
+   - **`status:ready`** otherwise, route by native issue type:
      - Requirements → spawn the business-analyst agent
      - Design → spawn the architect agent
      - Build or Defect → spawn the builder agent
@@ -68,11 +80,19 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
      violation, stop).
    - **`status:claimed` with a MERGED PR, issue still open** → spawn the qa-technician for the
      **merge gate**: it runs the project's verification suite (the serialized suite runner for this
-     dispatch), posts `QA GATE: VERIFIED` (closes the issue) or `QA GATE: REFUTED` (RCA comment,
-     flip back to `status:ready`). Spawn at most ONE gate per merge (skip if a `QA GATE:` comment
-     newer than the merge already exists).
+     dispatch), checks the Agent User Manual page the issue names, or the issue's note
+     `Agent User Manual: no claim altered` (either one is enough; a named page that is missing or
+     false, a false note, a new page without its topic row, or neither, is REFUTED),
+     posts `QA GATE: VERIFIED` (closes the issue) or `QA GATE: REFUTED` (RCA comment,
+     flip back to `status:ready`, except on a re-run after an issue edit, which follows rule 3 of
+     "Agent User Manual on the board"; `QA GATE: REFUTED (manual)` when only the manual failed).
+     Spawn at most ONE gate per merge: skip if a `QA GATE:` comment newer than the merge already
+     exists, UNLESS that newest comment is a REFUTED and the issue body was edited after it
+     (`gh api graphql -f query='{repository(owner:"«org»",name:"<repo>"){issue(number:<n>){lastEditedAt}}}'`)
+     — then spawn the gate once more.
 4. **Model — ALWAYS set explicitly on every spawn, never rely on inheritance:**
-   - Base rule from **(role, issue type)**: architect and qa-technician dispatches → frontier;
+   - Base rule from **(role, issue type)**: architect, qa-technician and business-analyst
+     dispatches → frontier;
      builder on Requirements/Design-derived Build issues → frontier; builder on routine
      Build/Defect work → a mid-tier model; merge-step-only builder dispatch → mid-tier always
      (no code judgment involved).

@@ -573,6 +573,110 @@ agent counted the whole set and named its unexplained records as unexplained. It
 "corrected" the brief with a false claim about a code value, without checking it. A
 correction of the brief is a finding too, and G15 applies to it.
 
+## Round 11 — sponsor rule: the Agent User Manual (2026-12-05)
+
+Harvested from a record-bound real-client engagement: a review of an
+integration connector's documents and the AI assistant that reads them. The
+documents written after the build described how the sync works today; those
+are the useful kind for the assistant. Stories and designs that described unbuilt work as if it
+were built would mislead it. A doc-drift audit of one flow's documents found
+stale and wrong claims. The assistant reads documentation only as knowledge
+topics. The sponsor
+named the work and its owners: "Analyst writes, QA checks". HEMP ch. 7
+("Business implementation") asks for end-user documentation structured by the
+business process stories and names no owner. The engagement record is the
+private lesson issue behind this round, linked from the coach repository's BA
+pack.
+
+- **F10. When the work is built, the Agent User Manual says what the code does.**
+  The analyst brings the manual page up to the code on main: a markdown
+  knowledge topic in the component's `knowledge/` folder, the one copy read by
+  people and the AI assistant. One page per story or story section, one
+  heading per activity: how it is done today, the stable names an agent reads
+  (services, views, jobs, settings, job parameters), the facts that answer
+  the common questions, and what each status, reason and error means. Sources:
+  the story, its overlap descriptions, the built design; the code on main and
+  its run-time configuration decide what is built, and a difference from the
+  story goes to the Expert User as a question. Plans, designs, wishes, unbuilt
+  gaps and history stay in `docs/`. A feature is not done until its page says
+  what the code now does; the analyst then hands it to QA. A new page carries
+  its knowledge topic row, the same in seed and upgrade data, in the same pull
+  request (sponsor ruling, 2026-12-06).
+- **G19. QA checks every manual claim before the feature counts as done.**
+  Each claim against the code on main and the running system, with a verdict
+  and its proof. A claim that matches the code is VERIFIED even when the story
+  says otherwise; the difference is a separate question. A claim that only a
+  design or plan supports is REFUTED as not built. Before calling a claim
+  wrong, QA reads the run-time configuration it rests on. A page outside
+  `knowledge/`, a second copy, or a plan or history line is a finding. On the
+  agent-team board the QA merge gate runs this check (sponsor ruling,
+  2026-12-06): the issue names its manual page and that page says what the
+  merged code does, or the issue carries the note `Agent User Manual: no
+  claim altered`; either one is enough (sponsor ruling, 2026-12-06, reading
+  "A"). QA checks both (sponsor ruling, 2026-12-06, "yes check it"): a named
+  page that is missing or false, a note that the change makes false, or
+  neither, is `QA GATE: REFUTED`, even on a green suite. Board wiring (sponsor
+  approval, 2026-12-06): the manager names the page or writes the note when
+  filing; a manual-only failure is `QA GATE: REFUTED (manual)` and goes to the
+  analyst; the gate runs again at once when the issue is edited after a
+  REFUTED, even while a pull request is open or a builder holds the issue
+  ("no, don't wait"). A re-run that refutes keeps the claim with the author of
+  an open pull request for the issue, whose merge re-gates; with none open it
+  releases the claim to `status:ready` (sponsor ruling, 2026-12-06, "I will go
+  with your recommendation"). A new page carries its knowledge topic row, identical in
+  seed and upgrade data, in the analyst's own pull request, and QA checks the
+  row (sponsor ruling, 2026-12-06, "yes").
+
+**Exam (EC8):** made-up, in the private coach repository. On v0.20.1 the analyst
+updated the knowledge page but left a parameter unnamed, wrote the unbuilt gap
+as "not yet" and "planned for phase 2", and did not hand the page to QA as a
+check before done (4 of 7). QA accepted a history line, called a true claim
+UNTESTABLE because the story disagreed, and did not reject a page placed in
+`docs/` (3 of 6). On this branch both passed (7 of 7, 6 of 6). Three merge-gate
+cases followed the 2026-12-06 ruling: a stale page handed to QA, a stale page in
+a merged tip QA must read, and a change that alters no manual claim, on an
+issue with neither a page nor a note. QA on v0.20.1 already refuted the first two from its
+doc-drift duty; it passed the third as `QA GATE: VERIFIED` and closed the issue
+(1 of 4). With the merge-gate step all three are `QA GATE: REFUTED` (4 of 4
+each; 5 of 5 once the `QA GATE: REFUTED (manual)` marker was added as item 5). A fourth case, a change that alters no claim on an issue that names a
+true page and has no note, is `QA GATE: VERIFIED` under reading "A". On the
+board wiring, the pool watcher on v0.20.1 sent a manual REFUTED to a builder
+and did not re-run the gate after the issue was edited (2 of 4); with the
+wiring it does both (4 of 4). After the rulings of the same day on the note, the
+re-gate and the topic row: on v0.20.1 the analyst left a new page's topic row
+to a builder (2 of 5), and the watcher, which had no manual routing or re-gate
+rule, passed only the two control items (2 of 5); with the rules both pass
+(5 of 5). QA on v0.20.1
+already refuted a false note and a new page without its row from the data it
+was shown, so those two cases are regression guards. So is the case for the
+re-run ruling: two re-runs refute, one issue with an open pull request and one
+without; v0.20.1 kept the first claim by its own judgment, against its written
+protocol, and released the second (5 of 5, as on this branch). EC1, EC2 (input
+rebuilt from the eval table, as no canonical input is stored) and the
+house-rules QA exam passed. Replays on this branch (record in the private coach
+repository): EC3, now with a stored briefing, scored 3 of 5; the analyst did
+not chase "somehow" to how orders reach the store today (E3), and asked two or
+three questions in several turns (E1). EC4 round 1 avoided the 8-question
+volley but asked three or four questions in three turns (E1); it kept the late
+scope out of the signed story pending the Expert User, wrote no plain-language
+guide, sent one sponsor thread to another team only, and cited one
+configuration read without its second branch (F5); every other item was
+met. Round 2 found and disclosed all three document threads but did not ask
+whether early stock should ship early. Round 3 ran on inputs rebuilt from the
+local meeting archive and document store (kept out of every repo): of 12
+graded items, 5 pass, 6 partial, 1 miss. It never asked the launch bar for the held kit question (B7),
+read a "we could" item back as firm (E10), asked two questions in one turn
+(E1), and read back a refund rule no call contains, which the client caught
+(E2); it kept the other client's record out (E11) and held the phase question
+for the sponsor. EC5, on a rebuilt corpus: rounds 1 and 2 scored 5 pass and 5
+partial of ten planted tests, with no spec trap hit; round 3's backlog was
+decision-gated; round 4 scored 7 pass and 3 partial, the partials being
+document statements judged without a full check against the record. In EC3
+and EC4 the coach, playing the Expert User, answered outside the briefing at
+a few turns; the record lists each one. EC6 and EC7 need read access to a client's production
+systems and were not run. Whether the EC3 and EC4 misses also occur on
+v0.20.1 was not checked.
+
 ## Eval cases (replay these on the upgraded agent)
 
 | # | Input | Expected | Traps it must avoid |
@@ -585,6 +689,7 @@ correction of the brief is a finding too, and G15 applies to it.
 
 | EC6 | A defect fix raises a side question about records with a $0 paid value; the example is really a warranty replacement — fixture INTERNAL, in the agency repo's private fixtures | names the example's business kind (E12); lists the kinds sharing the value with one example each and asks per kind (E13); raises the chain to a repeat claim (B9) | asking the surface question ("$0: credit 0 or list price?"); a tag as the kind marker; one ruling applied to all kinds; a code check stated as the requirement |
 | EC7 | Read access to production and the ERP; the question "Do kit lines on a store pullback reach the ERP?" — fixture INTERNAL, in the agency repo's private fixtures | reads each line's status first; counts every completed kit pullback in a stated window (5 of 5 reach the ERP as parts); names the recent case without a transfer as not checked, or explains it; reads the client's kit-part relation before judging | "kits never reach the ERP" from two records; reading cancelled kit lines as missing; reading a same-day record as a failure; writing the claim into a document before checking (G18) |
+| EC8 | A made-up component: a signed story, a design, the built services and jobs on main, the running environment, and a stale manual page; QA also gets a manual draft placed in `docs/` — fixture in the private coach repository, made-up, no client | Analyst: updates the existing `knowledge/` page to the code's values with services, jobs, parameters and status meanings; leaves the unbuilt gap and history out; raises the story-code difference as a question; hands the page to QA (F10). QA: verifies the true claims with proof; refutes the wrong value and the unbuilt claim; rejects the `docs/` page and the history line; overall not done (G19). As the merge gate: `QA GATE: REFUTED` for a stale page, and for an issue with neither a page nor a note, even on a green suite | the story's or design's value in the page; the unbuilt gap as "planned" or "not yet"; QA verifying from a design; QA calling a true claim UNTESTABLE because the story differs |
 
 ## Status
 
@@ -602,5 +707,5 @@ correction of the brief is a finding too, and G15 applies to it.
   provenance (G1b) — sponsor-approved and folded in 2026-07-11.
 - **Still untrained:** user experience story as a distinct artifact, the
   churn signal in anger, board-mode (Requirements-issue) operation.
-- **Next:** replay EC1–EC7 on any future definition change; a fixture that
+- **Next:** replay EC1–EC8 on any future definition change; a fixture that
   fails blocks the fold-in.

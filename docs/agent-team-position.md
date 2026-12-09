@@ -15,7 +15,11 @@ Every hand-off has a check that does not depend on anyone's opinion: the code
 must compile, the tests must pass with the exact expected counts, the design
 must use what the framework already provides instead of reinventing it. That
 last check is how the OFBiz and Moqui community has always reviewed code —
-we taught the same discipline to the agents.
+we taught the same discipline to the agents. The QA merge gate also checks, claim by
+claim, that the Agent User Manual page the issue names says what the merged
+code does, or that the issue notes, truly, that its change alters no manual
+claim (either one is enough); that check is judgment, not a
+true/false test.
 
 Others have published the building blocks we use, and their results tell us
 the approach is sound: MetaGPT and ChatDev on agent roles, the blackboard line

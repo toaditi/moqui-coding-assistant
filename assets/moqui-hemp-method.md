@@ -49,17 +49,18 @@ same artifacts the analyst produced, using the matching skill:
 | Automated process outline | services / jobs, described before they're coded | `moqui-service` / `moqui-logic` |
 | System interface design | connectors and integrations | `moqui-integration` |
 | Initial & test data | seed and test fixtures | this plugin's data-loading conventions |
+| **Agent User Manual** (end-user documentation, ch. 7) | how each story activity is done with the system as built; read by people and the AI assistant | a knowledge topic in the component's `knowledge/` folder; written by the business-analyst agent, checked by the QA technician |
 
 ## HEMP roles → this plugin's agents
 
 | HEMP role | In this plugin |
 |---|---|
 | **Expert User / Sponsor** | the **human** — the source of business truth; agents never invent business activities |
-| Business Analyst | `moqui-business-analyst` agent — writes the business process story + verified gap/overlap from the Expert User's input |
+| Business Analyst | `moqui-business-analyst` agent — writes the business process story + verified gap/overlap from the Expert User's input; when the work is built, brings the Agent User Manual up to what the code does |
 | System Architect | `moqui-architect` agent — grounds designs in working-code precedent; every deviation evaluated twice |
 | Software Developer | `moqui-builder` agent — one claimed issue, own worktree, never self-certifies |
 | UI Designer | no dedicated agent yet — folded into the builder's work using `moqui-screen`; split out into its own agent when a project needs it |
-| QA Technician | `moqui-qa-technician` agent — derives tests FROM the story, verifies adversarially, runs non-hollow checks |
+| QA Technician | `moqui-qa-technician` agent — derives tests FROM the story, verifies adversarially, runs non-hollow checks; checks each Agent User Manual claim against the running system and the code on main |
 | *(Manager / orchestrator)* | not a HEMP role — the host project's own coordinating session (see `moqui-agent-orchestration.md`); not one of this plugin's agents |
 
 ## How it feeds the build
@@ -75,6 +76,9 @@ Expert User (human) ── business activities
       │  acceptance tests derive FROM the business process story
       ▼
    delivered, with acceptance = the story's activities pass
+      │  Agent User Manual says what the built code does (analyst writes, QA checks)
+      ▼
+   done
 ```
 
 ## Primary-source grounding
@@ -198,7 +202,8 @@ activities are **already** done in the system — detailed enough for someone
 who has never seen it, citing the service/entity/screen by **stable name**
 (not `file:line`, which rots in a durable doc). **Verify against the real
 system and validate with the Expert User** — an unverified overlap is the
-most expensive requirements bug. Doubles as end-user documentation. *Partial
+most expensive requirements bug. Doubles as end-user documentation: it is the
+start of the Agent User Manual page for those activities. *Partial
 overlap*: mostly supported — describe the gap only at the point the activity
 breaks; leave the rest.
 
@@ -215,6 +220,35 @@ becomes the supported-vs-build map that scopes the design.
 Numbered list of what the story cannot answer yet. Never fill a hole with an
 invention — a hole becomes a question. "Q3: when a POS return arrives without
 a receipt, who approves the credit?"
+
+### Agent User Manual page (when the work is built)
+
+HEMP ch. 7, "Business implementation": end-user documentation structured by
+the business process stories. Overlap descriptions start it for activities the
+existing system already did; for built activities, the UI designs and the
+mappings from the stories to them are its basis (here, the built design). The book names no owner: here the
+analyst writes it and QA checks it.
+
+It is a markdown knowledge topic in the component's `knowledge/` folder, the
+one copy read by people and by the AI assistant (moqui-ai reads only
+`component://.../knowledge/*.md` topics in approved status). It says what the
+code on main does. Plans, designs, wishes, unbuilt gaps and history stay in
+`docs/`. A feature is not done until its page says what the code now does and
+QA has checked every claim.
+
+```
+# <Story or story section name>
+
+## <Activity, in the story's words>
+How it is done today: <steps: actor + verb, with the stable names of the
+services, views, jobs, settings and job parameters involved; for each setting
+or parameter that changes the outcome, its default in code>.
+Common questions: <question> — <the fact that answers it, and where an agent
+reads it>.
+
+## What each status, reason and error means
+<status id / reason enum id / error text>: <meaning in plain words>.
+```
 
 ## Worked example — a Shopify order, then a return
 

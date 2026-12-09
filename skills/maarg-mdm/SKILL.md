@@ -40,8 +40,8 @@ connector is `@deprecated use DataFileWriter`.
    to 1,000 records in memory, then writes them in one go (`DEFAULT_BATCH_SIZE`).
    That is the accepted design (sponsor ruling, 2026-10-23). Do not add, ask for,
    or propose a flush or batch-size setting, and do not change maarg-util for it.
-   A caller that worried about memory still gains: no list of bodies in the
-   service and no multi-megabyte JSON string in a database field.
+   That cap keeps the writer's memory the same for any file size, when the
+   caller adds records as it builds them (rule 4).
 2. **The fourth argument is `maxRecordsPerFile`, never a batch size.** A number
    there splits the output into `name.json`, `name_1.json`, `name_2.json`. Pass it
    only when the receiver wants split files, as the inventory and order feeds do
@@ -69,9 +69,20 @@ connector is `@deprecated use DataFileWriter`.
    `writer.addRecord(record)` at the step where it passes its checks, and write
    that record's own row (a ledger row, a claim) in the same step. Commit after
    the loop. Never collect the records in a list and hand the list to the writer
-   or to another service after the loop: the list and the second loop over it for
-   the rows are steps the code does not need. Take any id the rows carry, such as
-   the message id, before the loop. In XML actions the `try` opens in one
+   or to another service after the loop. The list costs memory three ways:
+   - It grows with the file, while the writer holds at most 1,000 records.
+   - `items = items + [x]` copies the whole list at every step.
+   - A list passed to a service stays in memory until the job ends. Moqui keeps
+     each service call's inputs in the run's history
+     (`ServiceCallSyncImpl.java:248` in the framework).
+
+   Measured with real sales order bodies of about 1 KB: 20,000 records held
+   140 MB as a list and 7 MB added in the loop. At 100 records both peak near
+   0.8 MB, but the list is still held after the file is written. The list also
+   needs a second loop for the rows.
+
+   Take any id the rows carry, such as the message id, before the loop. In XML
+   actions the `try` opens in one
    `<script>` and closes in a later one, with the loop between them
    (`create#NetSuiteSalesOrderBatch` and `create#NetSuiteCustomerBatch` in the
    NetSuite connector, #664 and #709, 2026-11-16):
@@ -189,7 +200,8 @@ transaction (`MaargDataLoaderImpl.java:604-648`). Therefore:
 | Creating `DataManagerLog` rows with the entity directly | no content or parameter rows; use `create#DataManagerLog` |
 | A flush or batch-size setting on `DataFileWriter` | ruled out; the 1,000-record batch is the design |
 | A number as the fourth `DataFileWriter` argument | the output splits into `_1`, `_2` files nobody reads |
-| Records collected in a list, then written after the loop | a list and a second loop for the rows that the code does not need; add each record in the loop |
+| Records collected in a list, then written after the loop | memory grows with the file, and a second loop for the rows; add each record in the loop |
+| A large list passed as a service parameter | Moqui keeps a service call's inputs until the job ends, so the list is held after the work is done |
 | `close()` without `getGeneratedFiles*()` | the file is deleted |
 | `writer.close()` as a separate step after the writes | an error skips it; the file stays open and half written |
 | Path tokens written as `${...}` in Groovy code | Groovy may fill them before `DataFileWriter` does; write `\${...}` |

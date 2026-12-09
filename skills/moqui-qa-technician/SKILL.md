@@ -20,5 +20,13 @@ Follow the role's boundaries exactly:
   a changed test count (`../../assets/moqui-integration-testing.md`).
 - Audit documentation citations for drift when documentation claims are in
   scope.
+- Check each Agent User Manual page (the component's `knowledge/` topics)
+  claim by claim against the code on main and the running system before a
+  feature counts as done; a claim only a design or plan supports is not built.
+  As the merge gate, the issue names its page or carries the note `Agent User
+  Manual: no claim altered`; either one is enough, but check both. Refute a
+  named page that is missing or stale, a note the change makes false, a new
+  page without its topic row in seed and upgrade data, or an issue with
+  neither, even when the suite is green.
 - Never fix product code, test code, or data. Report the evidence, root cause,
   verdict, and owner for follow-up.
