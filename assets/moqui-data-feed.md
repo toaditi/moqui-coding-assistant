@@ -106,9 +106,9 @@ fast-negative `Set entitiesWithDataFeed`.
 ## Runtime control — the admin surface
 
 - **REST CRUD** on DataDocument/DataFeed rows:
-  `maarg-util/service/admin.rest.xml:131-170` — `/rest/s1/admin/dataDocuments`
+  `/rest/s1/admin/dataDocuments`
   and `/rest/s1/admin/dataFeeds` (create/edit feeds, fields, conditions live).
-- **UI:** the `hotwax/job-manager` Vue app is built on that REST API —
+- **UI:** the job manager Vue app is built on that REST API —
   browse, create, edit, preview documents, schedule exports.
 - **Apply a change instantly:** Tools → Cache → clear `entity.data.feed.info`
   (`runtime/base-component/tools/screen/System/Cache/CacheList.xml`).
@@ -119,25 +119,23 @@ A feed fires once **per entity write**. For a bulk load of thousands of rows
 that is thousands of document regenerations — it does not scale. The framework
 gives you the off switch, and the suite uses it:
 
-- `EntityDataLoader.disableDataFeed(true)` suppresses feed firing during a load
-  (`ofbiz-oms-usl/service/co/hotwax/ofbiz/MigrationServices.xml:146-153`).
+- `EntityDataLoader.disableDataFeed(true)` suppresses feed firing during a load.
 - MDM wires this to a per-config flag: `DataManagerConfig.enableDataFeed`
-  (default `N`) — feeds stay OFF during bulk imports unless a config opts in
-  (`ScheduledDataManagerRunner.groovy:288,680-694`).
+  (default `N`) — feeds stay OFF during bulk imports unless a config opts in.
 - The lesson, learned in production: HotWax's one attempt to drive a product
   search index through a feed was **commented out** —
-  *"data feeds are not performing well with bulk product uploads"*
-  (`oms/data/BA_SeedInitial_AF_DocumentData.xml:53-59`). Reach for a feed for
+  *"data feeds are not performing well with bulk product uploads"*.
+  Reach for a feed for
   **eventful, per-record** changes (a return closes, an order ships), not for
   batch reindexing.
 
 ## Real HotWax feeds (the reference patterns)
 
-| Feed | Documents | Receive service does | Where |
-|---|---|---|---|
-| `WebhookEvents` | order / shipment / item status | pushes to external webhook subscribers | `oms/data/AI_WebhookDataFeed.xml`; receiver `oms/service/co/hotwax/webhook/WebhookServices.xml:231+` |
-| `NetSuiteReturnsFeed` | return lifecycle (conditioned to exclude Loop/AfterShip) | drives NetSuite return sync (RMA, credit memo) | `<client-component>/data/<Prefix>_ExtSeed_NetSuiteReturnLifecycleFeedData.xml`; receiver `ReturnSyncServices.xml:5+` |
-| `D365CustomersFeed` / `D365ReturnsFeed` | customer / return docs | pushes into Dynamics 365 + a fallback reconciliation job | `hotwax/hotwax-d365` (GitHub) |
+| Feed | Documents | Receive service does |
+|---|---|---|
+| `WebhookEvents` | order / shipment / item status | pushes to external webhook subscribers |
+| `NetSuiteReturnsFeed` | return lifecycle (conditioned to exclude Loop/AfterShip) | drives NetSuite return sync (RMA, credit memo) |
+| `D365CustomersFeed` / `D365ReturnsFeed` | customer / return docs | pushes into Dynamics 365 + a fallback reconciliation job |
 
 All are `DTFDTP_RT_PUSH`; all receivers `implements receive#DataFeed` and
 iterate `documentList`; all scope with `<conditions>` where they need to feed

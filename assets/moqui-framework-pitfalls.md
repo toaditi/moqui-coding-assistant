@@ -122,7 +122,7 @@ adds the members on the path). A member whose only job is its `<entity-condition
 table named only inside a raw `complex-alias expression="..."` string, is not "used". It is dropped from the SQL,
 and so is its condition. No error, no warning.
 
-- **Symptom:** the view returns rows the filter should exclude. A gorjana view meant to pick warranty exchange
+- **Symptom:** the view returns rows the filter should exclude. A view meant to pick warranty exchange
   orders joined a channel mapping and an exchange-credit member, each with no alias; every exchange order passed,
   and POS exchanges got a line meant for warranty ones. A raw `CASE WHEN LFT.FACILITY_TYPE_ID ...` expression failed
   with `Unknown column 'LFT.FACILITY_TYPE_ID'`, because LFT was never joined.
@@ -287,8 +287,7 @@ runtime whenever the list is non-empty (surfaced via REST as HTTP 400).
 
 ### A typed service parameter is already parsed and validated, so do not parse it again
 
-The team standard ([forum post 397](https://forum.hotwax.io/t/use-moqui-utilities-for-safe-type-conversion/397),
-`hotwax-maarg-util#252`) says to replace `new BigDecimal(...)` and `Timestamp.valueOf(...)` with the
+The team standard ([forum post 397](https://forum.hotwax.io/t/use-moqui-utilities-for-safe-type-conversion/397)) says to replace `new BigDecimal(...)` and `Timestamp.valueOf(...)` with the
 `ec.l10n` parsers. Before reaching for either, check how the value arrives. When it arrives as a service
 parameter, declaring its `type` is the whole fix. `ParameterInfo.convertType` routes a String parameter
 by declared type: `Timestamp`, `Date` and `Time` go through `ec.l10n.parseTimestamp` / `parseDate` /
@@ -315,9 +314,9 @@ parse line and onto whatever reads the result next, carrying nothing that points
 
 - **Symptom:** a `NullPointerException` one or more lines below the parse, or a `null` written to a field
   and carried on quietly. Worst when the old `catch` is deleted and its variable is left behind:
-  `mantle-shopify-connector` PR #755 turned `try { Timestamp.valueOf(x) } catch (IllegalArgumentException e)`
+  A Shopify connector change turned `try { Timestamp.valueOf(x) } catch (IllegalArgumentException e)`
   into a null check but kept `ec.logger.error("...", e)`, so the recovery path now dies on
-  `MissingPropertyException: No such property: e`. Ten more call sites from that same PR call
+  `MissingPropertyException: No such property: e`. Ten more call sites from that same change call
   `.toInstant()` straight on the result.
 - **Fix:** guard the result on the next line, and decide what an unparseable value means. Either log an
   error naming the field and the value and fall back to a default, or raise an error that names them.

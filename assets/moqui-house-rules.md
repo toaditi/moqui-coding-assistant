@@ -80,7 +80,7 @@ start together. Test a lock with parallel calls, never one at a time.
 service: `grep -rhoE '<service verb="[a-zA-Z]+"' . | sort | uniq -c | sort -rn`.
 A service that asks another system for data is `get#`. A service that makes a
 row is `create#`. A one-time data fill is `migrate#<Noun>` in the component's
-`MigrationServices.xml`. Never invent `record#`, `pull#` or `fill#`, and say
+migration services. Never invent `record#`, `pull#` or `fill#`, and say
 "update", never "patch". A job is named after its service verb.
 
 **C12. Log messages follow one pattern.** `[Entity] [Context] - [Action]`, for
@@ -235,7 +235,7 @@ avoid its listed wrong designs.
 
 **D18. An AI agent reads the application's data through GraphQL.** When an
 agent needs to read this application's data, design a GraphQL read: the agent
-calls the `execute_query` tool of the `moqui-gql` component. If the schema lacks
+calls the `execute_query` tool of the GraphQL component. If the schema lacks
 a type, an edge, a search key or a sort key, add it. A computed read becomes a
 root query backed by the read-only service (`root-query service="true"`). Do
 not add a new MCP tool for the read, whether it calls a read-only service or

@@ -1,6 +1,6 @@
 # MDM in short — the data import pipeline
 
-**What it is:** MDM (Maarg Data Manager, in the `maarg-util` component) is
+**What it is:** MDM (Maarg Data Manager) is
 how bulk data enters the OMS. Team reference:
 https://forum.hotwax.io/t/maarg-data-manager-import-flow/340
 
@@ -41,15 +41,15 @@ DataManagerLog updated: DmlsFinished or DmlsFailed
       error file (if any) linked as DataManagerContent
 ```
 
-## The pieces, with code locations
+## The pieces
 
-| Piece | What it does | Where |
-|---|---|---|
-| `create#DataManagerLog` | queues a file already written (by `DataFileWriter`), creates the log (pending) | `maarg-util/service/co/hotwax/util/UtilityServices.xml:230-263` |
-| `upload#DataManagerFile` | takes an uploaded file in, creates the log (pending) | `maarg-util/service/co/hotwax/util/UtilityServices.xml:194-225` |
-| `ScheduledDataManagerRunner` | the background worker; runs every 60s | `maarg-util/src/main/groovy/co/hotwax/mdm/ScheduledDataManagerRunner.groovy` |
-| `MaargDataLoaderImpl` | reads the file, calls the import service per record | `maarg-util/src/main/java/co/hotwax/datamanager/MaargDataLoaderImpl.java:604-648` |
-| `DataManagerLogDetails` | one view with everything: status, failed count, error file | `maarg-util/entity/ServiceEntities.xml:83-119` |
+| Piece | What it does |
+|---|---|
+| `create#DataManagerLog` | queues a file already written (by `DataFileWriter`), creates the log (pending) |
+| `upload#DataManagerFile` | takes an uploaded file in, creates the log (pending) |
+| `ScheduledDataManagerRunner` | the background worker; runs every 60s |
+| `MaargDataLoaderImpl` | reads the file, calls the import service per record |
+| `DataManagerLogDetails` | one view with everything: status, failed count, error file |
 
 ## Statuses of a log
 

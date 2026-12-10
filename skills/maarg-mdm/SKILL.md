@@ -1,6 +1,6 @@
 ---
 name: maarg-mdm
-description: Work with the Maarg Data Manager (MDM) and its file writer — bulk data import/export in the maarg-util component. Use BEFORE any work that writes a data file with co.hotwax.util.DataFileWriter (feeds, batch files, MDM imports), touches DataManagerConfig, writes an import service, queues files via create#DataManagerLog or upload#DataManagerFile, reads error files, or drives an import from code or tests. Covers DataFileWriter rules, producer rules, the consumer error contract, and how to run and verify an import.
+description: Work with the Maarg Data Manager (MDM) and its file writer — bulk data import/export in the OMS. Use BEFORE any work that writes a data file with co.hotwax.util.DataFileWriter (feeds, batch files, MDM imports), touches DataManagerConfig, writes an import service, queues files via create#DataManagerLog or upload#DataManagerFile, reads error files, or drives an import from code or tests. Covers DataFileWriter rules, producer rules, the consumer error contract, and how to run and verify an import.
 ---
 
 # Maarg Data Manager (MDM)
@@ -17,8 +17,8 @@ This skill is the working discipline on top of that page.
 |---|---|
 | File arrives on SFTP | set `importPath` on the config — MDM polls it; no upload call |
 | A human uploads | the DataManager screen's Upload File dialog |
-| Code wrote the file with `DataFileWriter` | `co.hotwax.util.UtilityServices.create#DataManagerLog` with `contentLocation` (`UtilityServices.xml:230-263`); the common path, 23 files across four components |
-| Code holds an uploaded `FileItem` | `co.hotwax.util.UtilityServices.upload#DataManagerFile` (`UtilityServices.xml:194-225`) |
+| Code wrote the file with `DataFileWriter` | `co.hotwax.util.UtilityServices.create#DataManagerLog` with `contentLocation`; the common path, 23 files across four components |
+| Code holds an uploaded `FileItem` | `co.hotwax.util.UtilityServices.upload#DataManagerFile` |
 | Anything else | does not exist — NEVER create a `DataManagerLog` row with the entity directly; the two services also write the content and parameter rows |
 
 New config? Follow the naming families: `SYNC_*`/`UPDATE_*`/`RESET_*`
@@ -29,17 +29,15 @@ upload parameter when related rows must stay on one thread.
 
 ## 2. Writing a data file (`co.hotwax.util.DataFileWriter`)
 
-Every data file the project writes goes through `DataFileWriter`
-(`maarg-util/src/main/groovy/co/hotwax/util/DataFileWriter.groovy`, guide in
-`maarg-util/docs/DataFileWriter.md`). It is used beyond MDM: feeds, SFTP files,
-and batch files sent to other systems. `NdjsonWriteHelper` in the NetSuite
+Every data file the project writes goes through `DataFileWriter`. It is used beyond MDM: feeds, SFTP files,
+and batch files sent to other systems. `NdjsonWriteHelper` in the ERP
 connector is `@deprecated use DataFileWriter`.
 
 1. **Use the three-argument constructor:**
    `new DataFileWriter(ec, filePath, DataFileWriter.JSON)`. The writer holds up
    to 1,000 records in memory, then writes them in one go (`DEFAULT_BATCH_SIZE`).
    That is the accepted design (sponsor ruling, 2026-10-23). Do not add, ask for,
-   or propose a flush or batch-size setting, and do not change maarg-util for it.
+   or propose a flush or batch-size setting, and do not change the writer for it.
    That cap keeps the writer's memory the same for any file size, when the
    caller adds records as it builds them (rule 4).
 2. **The fourth argument is `maxRecordsPerFile`, never a batch size.** A number
@@ -51,18 +49,16 @@ connector is `@deprecated use DataFileWriter`.
    `getGeneratedFilesInfo()` is the commit. `close()` without a commit deletes
    the files. Open the writer in try-with-resources and take the info inside the
    try, so the writer closes even when a write throws. The writer's own guide
-   calls this "the recommended approach" (`maarg-util/docs/DataFileWriter.md:151`,
-   written by the maarg-util maintainer), and every example there uses it. In XML actions this is a
+   calls this "the recommended approach", and every example there uses it. In XML actions this is a
    `<script>` block:
    `try (DataFileWriter writer = new DataFileWriter(ec, path, DataFileWriter.JSON)) { writer.addRecords(records); fileInfo = writer.getGeneratedFilesInfo()?.getAt(0) }`
-   (`export#DocumentData` in maarg-util `UtilityServices.xml`, and
-   `SqsOrderImport.xml:178-203` in the shopify connector, which write a list that
+   (`export#DocumentData` and the Shopify order import stager, which write a list that
    arrives whole). A service that builds its records in a loop adds each one
    inside the loop (rule 4). Never
    `<set field="writer" .../>` followed by a separate `writer.close()`: an error
    in between skips the close and leaves the file open and half written
-   (maarg-util maintainer review, hotwax-maarg-util #388, 2026-10-29).
-   `PurchaseOrderServices.xml:170-173` in the NetSuite connector still has that
+   (maintainer review, 2026-10-29).
+   The purchase order feed in the ERP connector still has that
    old pattern; do not copy it.
 4. **Add each record as the service builds it.** When the service builds its
    records in a loop, open the writer before the loop. Add each record with
@@ -84,8 +80,7 @@ connector is `@deprecated use DataFileWriter`.
    Take any id the rows carry, such as the message id, before the loop. In XML
    actions the `try` opens in one
    `<script>` and closes in a later one, with the loop between them
-   (`create#NetSuiteSalesOrderBatch` and `create#NetSuiteCustomerBatch` in the
-   NetSuite connector, #664 and #709, 2026-11-16):
+   (`create#NetSuiteSalesOrderBatch` and `create#NetSuiteCustomerBatch`):
    ```xml
    <set field="systemMessageId" from="ec.entity.sequencedIdPrimary('moqui.service.message.SystemMessage', null, null)"/>
    <script><![CDATA[
@@ -114,11 +109,11 @@ connector is `@deprecated use DataFileWriter`.
    if the transaction rolls back later. When it must go with the transaction,
    register a rollback action:
    `ec.service.special().name('<delete service>').parameters([location: location]).registerOnRollback()`
-   (`framework/.../ServiceCallSpecial.java:41`), or
+   (`ServiceCallSpecial` in the framework), or
    `ec.transaction.registerSynchronization(...)` from Groovy.
 7. **Pick the format by the reader.** `JSON` writes one array; MDM reads only
-   that (`MaargDataLoaderImpl.java:650-652` refuses any other root). `JSONL` writes one object per line, for a receiver that reads line by
-   line (a NetSuite batch file). `CSV` takes its headers from the first record's
+   that (MDM refuses any other root). `JSONL` writes one object per line, for a receiver that reads line by
+   line (an ERP batch file). `CSV` takes its headers from the first record's
    keys.
 8. **Path.** Pass a path relative to the content root, for example
    `imported/${configId}/ShopifyOrderList_${dateTime}.json`. Tokens other than
@@ -127,15 +122,13 @@ connector is `@deprecated use DataFileWriter`.
    location from `MaargUtil.toContentLocation(...)` also works. Never a disk
    path. An existing file name gets a `_1` suffix, so it is not overwritten.
    In Groovy code write the tokens escaped, `"imported/\${configId}/Name_\${dateTime}.json"`,
-   so `DataFileWriter` fills them, never Groovy (`SqsOrderImport.xml:179`;
-   maintainer review, hotwax-maarg-util #388).
+   so `DataFileWriter` fills them, never Groovy (maintainer review).
 9. **One writer per thread.** It is not thread-safe, and it writes only to
    file-backed locations.
 
 ## 3. Writing a producer (the side that queues a file for MDM)
 
-Copy the production stager (`shopify-connector/service/co/hotwax/shopify/
-order/SqsOrderImport.xml:176-220`):
+Follow the production stager pattern of the Shopify order import:
 
 1. Put the scoping ids in `fileWriterContext` and write the file with
    `DataFileWriter` under `imported/${configId}/`, as `JSON`.
@@ -152,7 +145,7 @@ order/SqsOrderImport.xml:176-220`):
 ## 4. Writing a consumer (the import service)
 
 The loader calls your service once per record, each in its OWN new
-transaction (`MaargDataLoaderImpl.java:604-648`). Therefore:
+transaction. Therefore:
 
 - Design for ONE record: singular noun, in-params = the record's fields
   (or one Map parameter the wrapper key names).
@@ -171,8 +164,7 @@ transaction (`MaargDataLoaderImpl.java:604-648`). Therefore:
 - **There is no job to trigger.** The runner is a shared framework tool
   on a 60-second timer. To run now, fetch the ONE shared instance:
   `ec.factory.getTool("MDM", ScheduledDataManagerRunner.class).run()` —
-  the same call the admin screen makes
-  (`maarg-util/screen/DataManager/DataManagerImport/DataManagerImportList.xml:37-42`).
+  the same call the admin screen makes.
   Never construct your own runner with `new` — two runners fight over
   the same pending logs.
 - **The runner returns before the work is done.** Wait by re-reading the
@@ -180,7 +172,7 @@ transaction (`MaargDataLoaderImpl.java:604-648`). Therefore:
   Hitting the limit is a FAILURE, never a pass.
 - **`DmlsFinished` does not mean success.** The verdict is
   `errorFileContentLocation` on the `co.hotwax.datamanager.DataManagerLogDetails`
-  view (`maarg-util/entity/ServiceEntities.xml:83-119`): empty = clean,
+  view: empty = clean,
   filled = failed records exist.
 - **Read files through the framework:**
   `ec.resource.getLocationReference(location).getText()` — never guess a

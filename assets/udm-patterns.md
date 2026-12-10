@@ -89,7 +89,7 @@ Mapped against the OMS framework and product components on 2026-12-05: 628 book 
 | CERTIFICATION | V1 ch9 | none |  | No PartyQual entity |
 | CITY | V1 ch2; V3 ch7,9 | type | `Geo.geoTypeEnumId` | GEOT_CITY enum; PostalAddress.city holds free text |
 | COLOR | V1 ch3 | type | `ProductFeature.productFeatureTypeId` | productFeatureTypeId COLOR seeded |
-| COMMUNICATION EVENT | V1 ch2 | entity | `CommunicationEvent` | Defined in maarg-util, extended in oms |
+| COMMUNICATION EVENT | V1 ch2 | entity | `CommunicationEvent` | Defined in the shared utility layer, extended in the OMS |
 | COMMUNICATION EVENT PURPOSE | V1 ch2 | entity | `CommunicationEventPurpose` | Entity exists; no readers or seeded purposes |
 | COMMUNICATION EVENT PURPOSE TYPE | V1 ch2 | entity | `CommunicationEventPrpTyp` | Entity exists; no rows seeded |
 | COMMUNICATION EVENT ROLE | V1 ch2 | entity | `CommunicationEventRole` | Party, role, contact mech per event |
@@ -120,7 +120,7 @@ Mapped against the OMS framework and product components on 2026-12-05: 628 book 
 | CORPORATION | V1 ch2; V3 ch1 | none |  | PartyGroup is organization; no corporation subtype |
 | COST COMPONENT TYPE | V1 ch3 | none |  | No CostComponent; ProductAverageCost is different |
 | COUNTRY | V1 ch2; V3 ch7,9 | type | `Geo.geoTypeEnumId` | GEOT_COUNTRY rows in GeoCountryData |
-| COUNTY | V1 ch2; V3 ch7,9 | type | `Geo.geoTypeEnumId` | GEOT_COUNTY rows in maarg-util GeoData |
+| COUNTY | V1 ch2; V3 ch7,9 | type | `Geo.geoTypeEnumId` | GEOT_COUNTY rows in the shared geo data |
 | COUNTY CITY | V1 ch2; V3 ch7 | type | `Geo.geoTypeEnumId` | GEOT_COUNTY_CITY rows in GeoData_FR |
 | CREDIT LINE | V1 ch8 | none |  | No accounting transaction entities |
 | CREDIT MEMO | V1 ch8 | type | `Invoice.invoiceTypeId` | CUST_RTN_INVOICE; UDM's is an accounting transaction |
@@ -149,7 +149,7 @@ Mapped against the OMS framework and product components on 2026-12-05: 628 book 
 | DEGREE | V1 ch9 | none |  | No PartyQual entity |
 | DELIVERABLE | V1 ch6 | none |  | No Deliverable entity |
 | DELIVERABLE TYPE | V1 ch6 | none |  | No Deliverable entity |
-| DEPARTMENT | V1 ch2 | type | `PartyRole.roleTypeId` | DEPARTMENT RoleType seeded by NetSuite connector |
+| DEPARTMENT | V1 ch2 | type | `PartyRole.roleTypeId` | DEPARTMENT RoleType seeded by the ERP connector |
 | DEPOSIT | V1 ch7 | none |  | No FinAccountTrans; NetSuite customer deposit is different |
 | DEPRECIATION | V1 ch8 | none |  | No accounting or FixedAsset entities |
 | DEPRECIATION METHOD | V1 ch8 | none |  | No accounting or FixedAsset entities |
@@ -343,10 +343,10 @@ Mapped against the OMS framework and product components on 2026-12-05: 628 book 
 | OUTCOME VALUE TYPE | V3 ch8,9 | field | `RuleAction.fieldName` | Rule outcome names the field it sets; no value-type entity. |
 | OUTGOING SHIPMENT | V1 ch5 | type | `Shipment.shipmentTypeId=OUTGOING_SHIPMENT` | Shipment type value. |
 | PACKAGING CONTENT | V1 ch5 | entity | `ShipmentPackageContent` | Shipment item quantity inside a package. |
-| PACKAGING SLIP | V1 ch5 | none |  | Not stored; poorti renders PACKING_SLIP template on demand. |
-| PARENT COMPANY | V3 ch9 | type | `PartyRole.roleTypeId=PARENT_ORGANIZATION` | Role seeded by NetSuite connector, not oms. |
+| PACKAGING SLIP | V1 ch5 | none |  | Not stored; the fulfillment component renders PACKING_SLIP template on demand. |
+| PARENT COMPANY | V3 ch9 | type | `PartyRole.roleTypeId=PARENT_ORGANIZATION` | Role seeded by the ERP connector, not the OMS core. |
 | PARENT COMPANY STATUS TYPE | V3 ch9 | none |  | No status for parent company role. |
-| PARENT ORGANIZATION | V1 ch2 | type | `PartyRole.roleTypeId=PARENT_ORGANIZATION` | Role seeded by NetSuite connector, not oms. |
+| PARENT ORGANIZATION | V1 ch2 | type | `PartyRole.roleTypeId=PARENT_ORGANIZATION` | Role seeded by the ERP connector, not the OMS core. |
 | PART | V1 ch3 | none | (`Product`) | record exists, no value seeded |
 | PARTNER | V1 ch2; V3 ch2,9 | none |  | No PARTNER role type seeded. |
 | PARTNERSHIP | V1 ch2 | none |  | No partnership relationship type seeded. |
@@ -400,7 +400,7 @@ Mapped against the OMS framework and product components on 2026-12-05: 628 book 
 | PHONE COMMUNICATION | V1 ch2 | type | `CommunicationEvent.communicationEventTypeId=PHONE_COMMUNICATION` | Communication event type value. |
 | PHONE NUMBER | V3 ch1 | entity | `TelecomNumber` | Contact mech subtype. |
 | PICKLIST | V1 ch5 | entity | `Picklist` | Direct match. |
-| PICKLIST ITEM | V1 ch5 | entity | `PicklistItem` | Deprecated; poorti picks by PicklistShipment. |
+| PICKLIST ITEM | V1 ch5 | entity | `PicklistItem` | Deprecated; the fulfillment component picks by PicklistShipment. |
 | PLANT | V1 ch2 | none |  | No PLANT facility type seeded. |
 | PORT CHARGES DOCUMENT | V1 ch5 | none |  | No shipping document records. |
 | POSITION | V1 ch6 | none |  | No HR position entities. |

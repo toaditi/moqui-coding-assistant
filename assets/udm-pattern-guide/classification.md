@@ -45,8 +45,7 @@ For a new classifier with one value at a time, the architect's rule on
   `PREORDER_CAT` and `BACKORDER_CAT`, linked to the catalog as
   `PCCT_PREORDR` and `PCCT_BACKORDER`. This is the agreed OMS design (Anil,
   2026-12-05).
-- **Finding the pre-order group:** the pre-order check in `oms`
-  `OrderServices.xml` finds the store's catalog, then the group linked as
+- **Finding the pre-order group:** the pre-order check finds the store's catalog, then the group linked as
   `PCCT_PREORDR`, then the product's membership, each with a date filter.
 - **Customers:** `PartyClassificationGroup` with a
   `PartyClassificationType`, and dated `PartyClassification` rows.
@@ -62,7 +61,7 @@ Need: "A store blocks pre-order for some products."
    Unblocking it ends the row with `thruDate`.
 4. The check finds the group through the store's catalog and the link type
    `PCCT_PREORDR_NOT`, then reads the membership with a date filter. The
-   pre-order check in `OrderServices.xml` already does this.
+   pre-order check already does this.
 
 No new entity, no new field and no new category.
 

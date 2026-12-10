@@ -302,5 +302,4 @@ severity, reproduction).
   set, one server per project folder). Use the other parts to judge a "done"
   claim: a diff that breaks a rule is a defect to report with the rule id.
 - Golden-master test-data doctrine (scenario = data; one binding map feeds
-  payload AND oracle; field-by-field assertion):
-  https://github.com/hotwax/oms-test/blob/main/docs/order-engine/test-data-doctrine.md
+  payload AND oracle; field-by-field assertion).

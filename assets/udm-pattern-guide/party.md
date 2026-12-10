@@ -36,24 +36,22 @@ The same idea applies to the ids outside systems give a party:
 ## How the OMS carries it
 
 - **The party:** `Party` (`partyId`, `partyTypeId`, `externalId`,
-  `statusId`), in `oms` `UdmEntities.xml`.
-- **Party types:** only `PERSON` and `PARTY_GROUP` are seeded (`oms`
-  `SeedData.xml`). A person's name is on `Person` (`firstName`,
+  `statusId`).
+- **Party types:** only `PERSON` and `PARTY_GROUP` are seeded. A person's name is on `Person` (`firstName`,
   `lastName`). An organization's name is on `PartyGroup` (`groupName`).
-- **Readers branch on the type:** the customer search document in `oms`
-  `SearchServices.xml` reads `Person` when `partyTypeId` is `PERSON` and
+- **Readers branch on the type:** the customer search document reads `Person` when `partyTypeId` is `PERSON` and
   `PartyGroup` when it is `PARTY_GROUP`. `delete#Customer` does the same.
-- **Organizations:** `create#Carrier` (`oms` `CarrierServices.xml`) creates a
+- **Organizations:** `create#Carrier` creates a
   `PARTY_GROUP` party, a `PartyGroup` row with the name, and a `PartyRole`
   of `CARRIER`.
 - **Identifications:** the key of `PartyIdentification` is `partyId` plus
   `partyIdentificationTypeId`. A party holds one value per type. `idValue`
   has an index of its own and is not unique. Seeded types include
-  `SHOPIFY_CUST_ID` (`shopify-connector` `ExtData.xml`), `KUSTOMER_CUST_ID`,
-  `TIN` and `SCAN_ID` (`oms` `SeedData.xml`). Carriers carry
+  `SHOPIFY_CUST_ID`, `KUSTOMER_CUST_ID`,
+  `TIN` and `SCAN_ID`. Carriers carry
   `SHOPIFY_CARRIER_NAME`.
 - **Finding the customer of a new order:** when the caller gives no party
-  id, `create#SalesOrder` (`oms` `OrderServices.xml`) looks for a party with
+  id, `create#SalesOrder` looks for a party with
   `Party.externalId` equal to the customer's external id. If none, it looks for a `PartyIdentification` row
   with the order's identification type and value. The Shopify order
   transform sets both from the Shopify customer id, with type
@@ -61,11 +59,10 @@ The same idea applies to the ids outside systems give a party:
 - **Creating a customer:** `create#SalesOrder` creates a `PERSON` party with
   `externalId` and status `PARTY_ENABLED`. It then creates the `Person`
   with its roles, identifications and contact mechanisms in one call. The
-  `Person` entity in `oms` `OmsExtendedEntities.xml` names them as related
+  `Person` entity names them as related
   records for this.
 - **Retiring a party:** a party is not deleted. `PARTY_ENABLED` and
-  `PARTY_DISABLED` are `PARTY_STATUS` values with moves both ways (`oms`
-  `StatusData.xml`). `delete#Customer` (`oms` `CustomerPartyServices.xml`)
+  `PARTY_DISABLED` are `PARTY_STATUS` values with moves both ways. `delete#Customer`
   overwrites the contact details of the customer and its orders with
   `DELETED` (a phone gets a placeholder number). It replaces the name with
   `DELETED` and sets `PARTY_DISABLED`. It deletes no row. `store#Picker` sets

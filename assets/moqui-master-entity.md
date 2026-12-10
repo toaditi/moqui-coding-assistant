@@ -161,10 +161,9 @@ shape mismatch.
 
 ## Real HotWax reference pattern
 
-`OrderHeader`'s **`default`** master (`oms/entity/OrderExtendedEntities.xml:58-71`)
-is the production "one order, full graph" reader — nested roles+party, ship
+`OrderHeader`'s **`default`** master is the production "one order, full graph" reader — nested roles+party, ship
 groups→items, contact mechs, adjustments, statuses. It is consumed read-side by
-poorti's `GET orders/{orderId}` (`poorti/service/poorti.rest.xml` — `operation="one"
-masterName="default"`) and the oms REST list. `EntityValueBase.writeXmlTextMaster`
+the fulfillment component's `GET orders/{orderId}` (`operation="one"
+masterName="default"`) and the OMS REST list. `EntityValueBase.writeXmlTextMaster`
 (`:1102`) even serializes a master to XML off the same map. Define your own named
 master beside it (never edit `default`) for a purpose-built graph shape.
