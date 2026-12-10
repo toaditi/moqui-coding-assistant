@@ -91,6 +91,7 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
      (`gh api graphql -f query='{repository(owner:"«org»",name:"<repo>"){issue(number:<n>){lastEditedAt}}}'`)
      — then spawn the gate once more.
 4. **Model — ALWAYS set explicitly on every spawn, never rely on inheritance:**
+   - The plugin hook `scripts/model_routing_guard.py` enforces this rule on every spawn, from any session: it blocks a team agent call whose brief names no issue or whose model differs from the rule below, and it blocks resuming a worker for a different issue or PR.
    - Base rule from **(role, issue type)**: architect, qa-technician and business-analyst
      dispatches → frontier;
      builder on Requirements/Design-derived Build issues → frontier; builder on routine
