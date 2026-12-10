@@ -80,6 +80,7 @@ and the branch-protection trade-off:
 
 ## Guardrails
 
+- The plugin hook `scripts/model_routing_guard.py` enforces model routing (watcher rule 4) on every team agent call, the watcher's and the manager's alike. Each review and each QA gate is a fresh worker; the hook blocks resuming a worker for another issue or PR.
 - Never merge `«feature branch»` into main/release, deploy, or write to any
   external system without an explicit human ok — these are the hard stops.
 - One status label per issue at any time; the label IS the state.
