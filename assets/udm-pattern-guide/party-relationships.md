@@ -33,14 +33,14 @@ under `PERSONAL_REL`.
 
 ## How the OMS carries it
 
-- **The link:** `PartyRelationship` (`oms` `UdmEntities.xml`). The key is
+- **The link:** `PartyRelationship`. The key is
   `partyIdFrom`, `partyIdTo`, `roleTypeIdFrom`, `roleTypeIdTo` and
   `fromDate`. It also holds `thruDate`, `partyRelationshipTypeId`,
   `statusId`, `priorityTypeId`, `relationshipName`, `positionTitle` and
   `comments`.
 - **The type is not in the key.** Two links between the same two parties, in
   the same two roles, from the same `fromDate`, are one row, whatever their
-  types. The seed data in `oms` `UserData.xml` links `COMPANY` to
+  types. The seed data links `COMPANY` to
   `HOTWAX_USER` twice, as `CONTACT_REL` and `OWNER`. The two rows differ in
   `roleTypeIdTo`: `CONTACT` and `APPLICATION_USER`.
 - **Nothing checks the roles.** The OMS entity links the role fields to
@@ -50,21 +50,21 @@ under `PERSONAL_REL`.
   and no seeded type sets them. A rule such as "only a declared supplier
   contact can be linked to a supplier" holds only where the writing service
   checks it.
-- **Services that declare the roles first:** the NetSuite subsidiary sync
-  in `mantle-netsuite-connector` `NetSuiteFlowServices.xml` stores the
+- **Services that declare the roles first:** the ERP subsidiary sync
+  in the ERP connector stores the
   `PartyRole` rows a company or department needs, then links it to its
   parents.
-- **Changing a link:** `store#NetSuiteCompanyLinks` in the same file reads
+- **Changing a link:** `store#NetSuiteCompanyLinks` reads
   the current `GROUP_ROLLUP` links with a date filter. It ends each link that
   is no longer wanted with `thruDate`, and creates each missing one from now.
   The parent is `partyIdFrom` and the child is `partyIdTo`, with roles
   `PARENT_ORGANIZATION` to `SUBSIDIARY` for a company, and `SUBSIDIARY` to
   `DEPARTMENT` for a department.
-- **The API:** `oms.rest.xml` offers list, create and update on
+- **The API:** the OMS REST API offers list, create and update on
   `partyRelationships`, and no delete. A link is ended by an update that
   sets `thruDate`.
 - **Reading from a party:** `Party` has the relationships `relationshipsFrom`
-  and `relationshipsTo` (`oms` `OmsExtendedEntities.xml`).
+  and `relationshipsTo`.
 - **Trunk is different:** trunk's `PartyRelationship` has foreign keys to
   `PartyRole` for both sides, so the database refuses a role the party never
   declared. The OMS has no such key. A design copied from trunk may assume a
@@ -76,7 +76,7 @@ Need: "A department moves from one company to another."
 
 1. The book entity is PARTY RELATIONSHIP of the kind ORGANIZATION ROLLUP.
    The OMS type is `GROUP_ROLLUP`, seeded by
-   `mantle-netsuite-connector`.
+   the ERP connector.
 2. The service makes sure both parties hold their roles: the new company
    holds `SUBSIDIARY` and the department holds `DEPARTMENT`, as `PartyRole`
    rows. Nothing else will check this.

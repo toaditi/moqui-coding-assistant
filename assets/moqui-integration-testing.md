@@ -26,7 +26,7 @@ whole-repo `gradle test` skips it entirely. There is no warning; the task simply
   `src/main`, it exists only to wire `src/test/groovy` into Gradle: `apply plugin: 'groovy'`,
   `implementation project(':framework')`, the JUnit-Platform + Spock test deps, and a `test`
   block with `useJUnitPlatform()`, `include '**/*MoquiSuite.class'`, and the
-  `systemProperty` datasource overrides (mirror an existing component such as `moqui-gql`).
+  `systemProperty` datasource overrides (mirror an existing component that already has tests).
 
 ### 2. The spec must be listed in the suite
 
@@ -66,7 +66,7 @@ like the account is missing even though a direct `find("moqui.security.UserAccou
   password. Prefer it in tests — no credential is embedded in the repo.
 - Log in as an **existing demo account**, not one the test fabricates. On this stack the demo
   Administrator is **`hotwax.user`** (`COMMERCE_SUPER` / `ADMIN` / `ADMIN_ADV`), defined in
-  `oms/data/JA_Demo_AJ_HCUserData.xml` — it has the required `Party` / `UserLogin` /
+  the demo user data file — it has the required `Party` / `UserLogin` /
   `UserAccount` rows already. Do **not** hand-build a `Party`/`UserLogin`/`UserAccount` per
   test; that duplicates data the demo file already owns and drifts from it.
 - **Make the suite self-contained:** load that demo file in `setupSpec` before logging in, so
@@ -76,7 +76,7 @@ like the account is missing even though a direct `find("moqui.security.UserAccou
   ```groovy
   ec.artifactExecution.disableAuthz()
   ec.transaction.runRequireNew(30, "demo user load",
-          { ec.entity.makeDataLoader().location("component://oms/data/JA_Demo_AJ_HCUserData.xml").load() })
+          { ec.entity.makeDataLoader().location("component://<component>/data/<DemoUserData>.xml").load() })
   ((org.moqui.impl.context.UserFacadeImpl) ec.user).internalLoginUser("hotwax.user")
   ec.artifactExecution.enableAuthz()
   ```

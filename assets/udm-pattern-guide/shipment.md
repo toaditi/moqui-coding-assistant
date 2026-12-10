@@ -39,8 +39,7 @@ holds each box's own number. With two boxes, the carrier can give two numbers.
 
 ## How the OMS carries it
 
-- **Creating a sales shipment:** `create#SalesOrderShipment` (`poorti`
-  `FulfillmentServices.xml`) makes one shipment for one order ship group. It
+- **Creating a sales shipment:** `create#SalesOrderShipment` makes one shipment for one order ship group. It
   has type `SALES_SHIPMENT`, status `SHIPMENT_APPROVED`, `primaryOrderId` and
   `primaryShipGroupSeqId`. The origin is the group's facility. The
   destination address and phone are the group's. It makes one route segment
@@ -51,35 +50,30 @@ holds each box's own number. With two boxes, the carrier can give two numbers.
   product type under `MARKETING_PKG_PICK`) adds one more shipment item for
   each component, linked to the kit's order item.
 - **Order to shipment:** `OrderShipment`. The view `ShipmentItemView`
-  (`poorti` `FulfillmentViewEntities.xml`) joins `ShipmentItem` to
+  joins `ShipmentItem` to
   `OrderShipment` and `OrderItem`.
-- **Another box:** `create#ShipmentPackage` (`poorti`
-  `FulfillmentServices.xml`) creates the package and one
+- **Another box:** `create#ShipmentPackage` creates the package and one
   `ShipmentPackageRouteSeg` row for each route segment of the shipment.
-- **Tracking numbers from the carrier:** the label service in `poorti`
-  `shipping/UnigateShippingServices.xml` writes the carrier's reference number
+- **Tracking numbers from the carrier:** the label service writes the carrier's reference number
   to `ShipmentRouteSegment.trackingIdNumber`. It writes each package's own
   number to that package's `ShipmentPackageRouteSeg.trackingCode`.
-- **A tracking number typed by hand:** `update#ShipmentTracking` (`poorti`
-  `FulfillmentServices.xml`) always writes it to the route segment. It also
+- **A tracking number typed by hand:** `update#ShipmentTracking` always writes it to the route segment. It also
   writes it to every package row of that segment, or only to the given
   package when `shipmentPackageSeqId` is passed.
-- **Tracking numbers sent to Shopify:** the fulfillment sync (`shopify-connector`
-  `sob/shipment/ShipmentServices.xml`) collects every package's
+- **Tracking numbers sent to Shopify:** the fulfillment sync collects every package's
   `trackingCode`. It uses the segment's `trackingIdNumber` only when no
   package has one.
 - **Status:** `Shipment.statusId`. A status change through `update#` on
-  `Shipment` writes a `ShipmentStatus` row (`poorti` `poorti.secas.xml`).
+  `Shipment` writes a `ShipmentStatus` row.
   A sales shipment moves from `SHIPMENT_APPROVED` to `SHIPMENT_PACKED`
   (`pack#Shipment`) and then to `SHIPMENT_SHIPPED` (`ship#Shipment`).
-  `unpack#Shipment` moves it back to `SHIPMENT_APPROVED`. The moves are in
-  `oms` `data/StatusData.xml`. See `status.md`.
-- **Issuance:** `ship#Shipment` (`poorti` `FulfillmentServices.xml`) writes
+  `unpack#Shipment` moves it back to `SHIPMENT_APPROVED`. The moves are seeded
+  as status flow transitions. See `status.md`.
+- **Issuance:** `ship#Shipment` writes
   one `ItemIssuance` for each shipment item, with the order item and ship
   group, and an `InventoryItemDetail` that takes the quantity off hand. It
   skips a digital good.
-- **Receipt:** `receive#ProductInventory` (`poorti`
-  `FulfillmentServices.xml`) refuses a facility that is not the given
+- **Receipt:** `receive#ProductInventory` refuses a facility that is not the given
   shipment's destination, when the shipment names one. When an order, a
   shipment or a return is given, it writes a `ShipmentReceipt` with
   `quantityAccepted` and `quantityRejected`. Then it writes an
@@ -124,4 +118,4 @@ No new entity and no new field. The read follows the link record.
    then has no `ShipmentPackageRouteSeg` row. The label service finds boxes
    through the view `ShipmentRouteSegAndPackageDetail`, which joins that row,
    so it never asks the carrier for a label for this box. Use
-   `create#ShipmentPackage` in `poorti`, which adds the row.
+   `create#ShipmentPackage`, which adds the row.

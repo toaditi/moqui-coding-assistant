@@ -213,16 +213,14 @@ Source: the order-mirror implementation plan (sim-routing). The plan's `mirror#O
 Groovy loop over the approved-order list, wrapping each order in `runRequireNew` for per-record isolation —
 re-implementing exactly what the Data Manager does natively. Rung 4 already named "DataManager for imports" but
 only as a bare noun (no detection cue, unlike the DataFeed cue beside it); it now carries the trigger, and the
-`maarg-mdm` skill + `assets/maarg-data-manager.md` carry the full reference (loader per-record call verified
-`MaargDataLoaderImpl.java:628-632`).
+`maarg-mdm` skill + `assets/maarg-data-manager.md` carry the full reference (loader per-record call verified).
 
 - **N3. A hand-rolled per-record list loop is MDM done by hand — flag it.** Importing or per-record-syncing a
   LIST of records with per-record transaction isolation and per-record error handling is the Data Manager
   pipeline: a `DataManagerConfig` maps a name to a one-record `importServiceName`, fed a JSON array written with
-  `DataFileWriter` and queued with `create#DataManagerLog` (`maarg-util/service/co/hotwax/util/UtilityServices.xml:230-263`;
-  `upload#DataManagerFile` at `:194-225` for an uploaded file); the loader calls
+  `DataFileWriter` and queued with `create#DataManagerLog` (`upload#DataManagerFile` for an uploaded file); the loader calls
   the import service once per record, each in its own transaction (`.requireNewTransaction(true)
-  .ignorePreviousError(true)` — `MaargDataLoaderImpl.java:604-648`, the per-record call at `:628-632`), failed
+  .ignorePreviousError(true)`), failed
   records collected into an error file, the whole run auditable via `DataManagerLog`. A service that (a)
   loads/queries a list, (b) loops it in Groovy, (c) hand-manages per-item `runRequireNew` and/or per-item error
   capture is a native-first violation → REDESIGN: extract the per-record work into a one-record import service

@@ -38,18 +38,16 @@ members live on without it. In a peer link neither record owns the other.
 - **Flags beside the link:** `Product.isVirtual` and `Product.isVariant`
   say which side a product is on. The link says which products belong
   together.
-- **Reading down:** `create#OrderItemInventoryReservation` in `oms`
-  `OrderReservationServices.xml` reserves a kit's components. It reads
+- **Reading down:** `create#OrderItemInventoryReservation` reserves a kit's components. It reads
   `PRODUCT_COMPONENT` rows where `productId` is the kit, with a date
   filter, and takes each `productIdTo`.
-- **Reading up:** the view `ProductAssocAndFrom` (`oms`
-  `OmsViewEntities.xml`) joins the parent product on `productId`. The order
-  services in `ofbiz-oms-usl` find a line's parent product with it: rows
+- **Reading up:** the view `ProductAssocAndFrom` joins the parent product on `productId`. The order
+  services find a line's parent product with it: rows
   where `productIdTo` is the line's product and the type is
   `PRODUCT_VARIANT`, with a date filter.
-- **Ending a link:** `expire#ProductAssoc` in `oms` `ProductServices.xml`
+- **Ending a link:** `expire#ProductAssoc`
   sets `thruDate` on the current row. The Shopify product sync
-  (`syncShopifyProduct.groovy`) also ends a variant link with `thruDate`
+  also ends a variant link with `thruDate`
   when the variant is removed from its product.
 - **Category trees:** `ProductCategoryRollup` (`productCategoryId`,
   `parentProductCategoryId`, dated). A category may have more than one

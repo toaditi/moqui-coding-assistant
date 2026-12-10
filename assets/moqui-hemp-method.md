@@ -302,9 +302,9 @@ ship-from.
 
 | Activity | Overlap / Gap | Evidence (verified name) |
 |---|---|---|
-| Company records the order | Overlap | shopify-oms-bridge `create#ShopifyOrder` (webhook path `OrdersCreate` → `consume#OrdersCreateWebhookPayloadSystemMessage`); lands `OrderHeader` / `OrderItem` (oms, ofbiz-oms-udm) |
-| Company records the requested return | Overlap | shopify-oms-bridge `create#ShopifyInProgressReturn` / `create#ShopifyCompletedReturn`; lands `ReturnHeader` (oms, ofbiz-oms-udm) |
-| Company notifies NetSuite of the shipped order | Overlap | mantle-netsuite-connector `generate#NewOrdersSyncFeed` / `generate#FulfilledOrderItemsFeed` |
+| Company records the order | Overlap | the Shopify connector `create#ShopifyOrder` (webhook path `OrdersCreate` → `consume#OrdersCreateWebhookPayloadSystemMessage`); lands `OrderHeader` / `OrderItem` |
+| Company records the requested return | Overlap | the Shopify connector `create#ShopifyInProgressReturn` / `create#ShopifyCompletedReturn`; lands `ReturnHeader` |
+| Company notifies NetSuite of the shipped order | Overlap | the ERP connector `generate#NewOrdersSyncFeed` / `generate#FulfilledOrderItemsFeed` |
 | <client-specific twist, e.g. a bespoke exchange rule> | Gap | — the design+build focuses here |
 
 **Open questions.**

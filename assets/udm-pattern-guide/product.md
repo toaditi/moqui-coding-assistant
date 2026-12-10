@@ -31,13 +31,12 @@ feature "Gold" can be a choice on one product and a fixed value on another.
 - **The product:** `Product`, with `productTypeId` for its kind, such as
   `FINISHED_GOOD`.
 - **Virtual and variant:** the Shopify product mapping sets `isVirtual="Y"`
-  on the parent and `isVariant="Y"` on each variant (`shopify-connector`
-  `ProductMappingServices.xml`). A `ProductAssoc` row of type
+  on the parent and `isVariant="Y"` on each variant. A `ProductAssoc` row of type
   `PRODUCT_VARIANT` links them, from the virtual (`productId`) to the
   variant (`productIdTo`), dated, usually with the Shopify position in
   `sequenceNum`. Most service readers filter it by date.
 - **Feature types:** `ProductFeatureType`. The OMS seeds `COLOR`, `SIZE`,
-  `BRAND` and others (`oms` `SeedData.xml`). The Shopify product sync finds
+  `BRAND` and others. The Shopify product sync finds
   the type by its description, which is the Shopify option name. When no
   type has that description, the sync creates one with a generated id.
 - **Features:** `ProductFeature`, one per type and description, such as
@@ -50,26 +49,22 @@ feature "Gold" can be a choice on one product and a fixed value on another.
     row.
 
   Every OMS sync and feed does this: the Shopify product mapping, the product
-  feed in `FeedServices.xml`, `syncShopifyProduct.groovy` and
-  `ProductServices.xml` in `shopify-connector`. The order feeds in
-  `ofbiz-oms-usl` `OrderServices.xml` read a variant's values as its
+  feed and the Shopify product sync. The order feeds read a variant's values as its
   `STANDARD_FEATURE` rows, with a date filter. The seed data also holds
   `DISTINGUISHING_FEAT`, `REQUIRED_FEATURE` and `OPTIONAL_FEATURE`, but no
-  OMS code picks them. An outside caller of the product REST endpoints in
-  `oms.rest.xml`, or a data load, could still store them.
+  OMS code picks them. An outside caller of the product REST endpoints, or a data load, could still store them.
 - **A removed option:** the sync deletes the `ProductFeatureAppl` row. It
   does not set `thruDate`. As the sync leaves them, the rows show the
   options a product has now, not the ones it had.
 - **Identifiers:** `GoodIdentification`, one dated row per type, such as
   `SKU`, `UPCA` for the barcode, and `ERP_ID`. The Shopify paths write `SKU`
-  and `UPCA`. When one changes, `syncShopifyProduct.groovy` and the
-  `FeedServices.xml` feed end the old row with `thruDate` and add a new one.
-  The product feed in `shopify-connector` `ProductServices.xml`
+  and `UPCA`. When one changes, the Shopify product sync and the
+  product feed end the old row with `thruDate` and add a new one.
+  The product feed
   (`update#ProductAndVariants`) changes the value on the current row.
-  `ERP_ID` comes from the ERP import, `store#ProductIdentification` in `oms`
-  `ProductServices.xml`. It also updates the value in place, and the audit
+  `ERP_ID` comes from the ERP import, `store#ProductIdentification`. It also updates the value in place, and the audit
   log keeps its history. Most readers filter by date, such as the order
-  feeds in `ofbiz-oms-usl` `OrderServices.xml`.
+  feeds.
 - **Prices:** `ProductPrice`, keyed by product, price type, purpose,
   currency, store group and `fromDate`. The Shopify sync writes `LIST_PRICE`
   with purpose `PURCHASE`, in the store's default currency, for the store's

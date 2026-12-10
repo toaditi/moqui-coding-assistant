@@ -37,14 +37,13 @@ boundaries (`Geo`), held as `stateProvinceGeoId` and `countryGeoId` on
 - **A party's contacts:** `PartyContactMech` (dated), and
   `PartyContactMechPurpose` (dated) for the purpose, such as
   `PRIMARY_EMAIL` or `SHIPPING_LOCATION`.
-- **A party's address change:** `update#PartyPostalAddress` (`oms`
-  `ContactMechServices.xml`) ends the old link and purpose rows with
+- **A party's address change:** `update#PartyPostalAddress` ends the old link and purpose rows with
   `thruDate`, creates a new `PostalAddress`, and links it. House rule D10
   says the same: never change a contact mechanism in place.
 - **An order's ship-to address is held in two records:**
   `OrderItemShipGroup.contactMechId` for each ship group, and an
   `OrderContactMech` row with purpose `SHIPPING_LOCATION` for the order.
-- **Changing it:** `update#OrderItemShipGroup` (`oms` `OrderServices.xml`)
+- **Changing it:** `update#OrderItemShipGroup`
   sets the ship group's address, adds the `OrderContactMech` row for the new
   address, and removes the old one when no other ship group uses it.
   `update#ShippingInformationOfShipGroup` calls it after it makes or

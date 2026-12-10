@@ -35,7 +35,7 @@ Rules:
   value `dev`, never for "not production".
 - **Never gate business logic on it** — it selects safety posture,
   not behavior. An order flows the same on every instance.
-- Show it on ops/about screens (the oms and maarg-util screens
+- Show it on ops/about screens (the OMS screens
   already do) so a human can always see what an instance thinks it is.
 
 ## Guardrails

@@ -39,7 +39,7 @@ roles is a `PartyRelationship`.
 - **Contextual role on an order:** `OrderRole` (`orderId`, `partyId`,
   `roleTypeId`, `fromDate`, `thruDate`). `fromDate` is part of the key.
 - **Changing a contextual role:** end the old row with `thruDate`, then
-  create a new row. `update#ShopifyOrder` in `shopify-connector` does this
+  create a new row. `update#ShopifyOrder` does this
   when an order's customer changes.
 - **Trunk is different:** trunk's `OrderRole` has a foreign key to
   `PartyRole` and no dates. The OMS `OrderRole` links only to `Party`. A

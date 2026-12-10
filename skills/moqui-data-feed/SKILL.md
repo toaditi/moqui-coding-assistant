@@ -21,8 +21,7 @@ and the real HotWax feeds. This skill is the working discipline on top of it.
 
 The strongest signal you should have used a feed: a SECA that reacts to a
 status change by calling an external service. That is a feed. (The suite even
-left a `FIXME` admitting one such hand-rolled path should be a feed —
-`oms/service/co/hotwax/oms/search/... oms.secas.xml`.)
+left a `FIXME` admitting one such hand-rolled path should be a feed.)
 
 ## 2. Define the DataDocument (data, not code)
 
@@ -75,8 +74,8 @@ committing — a wrong `fieldPath` fails at document build, not at load.
 ## 5. Runtime control (the "without restart" capability)
 
 - Create/edit/enable/disable feeds via REST: `/rest/s1/admin/dataFeeds`,
-  `/rest/s1/admin/dataDocuments` (`maarg-util/service/admin.rest.xml:131-170`);
-  the `hotwax/job-manager` app is the UI over it.
+  `/rest/s1/admin/dataDocuments`;
+  the job manager app is the UI over it.
 - Apply a change immediately: Tools → Cache → clear `entity.data.feed.info`
   (otherwise it lands within the 15-minute TTL).
 - Subject to the new-entity boundary in §4.

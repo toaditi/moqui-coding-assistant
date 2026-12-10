@@ -57,7 +57,7 @@ the need lands:
    records — a `DataManagerConfig` names a one-record import service, fed a JSON
    array written with `DataFileWriter` and queued with `create#DataManagerLog`; the loader calls it once per record, each
    in its own transaction, a failed record captured to an error file without
-   stopping the rest (`MaargDataLoaderImpl.java:628-632`). A service that loops a
+   stopping the rest. A service that loops a
    record list hand-managing per-record `runRequireNew` or per-record error
    capture is almost always an MDM import done by hand → REDESIGN to a one-record
    import service + a config; see the `maarg-mdm` skill. **DataDocument +
@@ -190,7 +190,7 @@ project-custom entities under the project's own namespace. Read the project's
 components to learn that namespace; never assume it.
 
 - **Every mapping resolves against the CHECKED-OUT code** — the udm component
-  (`ofbiz-oms-udm`) plus the `oms` extensions and view-entities, at the pinned
+  (the OMS data model) plus its extensions and view-entities, at the pinned
   versions — NEVER against memory of upstream OFBiz, Mantle, or any book. The
   HEMP book's appendix maps onto Mantle UDM — use it for the FORM of a data
   statement, never for a mapping. A plausible upstream memory is the most

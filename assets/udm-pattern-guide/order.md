@@ -29,9 +29,9 @@ and terms sit beside it, each at the order or at the item.
 The book puts ship-to at the item, because one order can ship to several
 places. The OMS does it with ship groups. Every item points to exactly one
 ship group through `OrderItem.shipGroupSeqId`. That field is an OMS extension
-on `OrderItem` (`oms` `OmsExtendedEntities.xml`). The OMS does not define
+on `OrderItem`. The OMS does not define
 `OrderItemShipGroupAssoc`, the link table the OFBiz data model uses for the
-same job. The `moqui-gql` design notes say the same: ship group items are
+same job. The GraphQL design says the same: ship group items are
 found by `OrderItem.shipGroupSeqId`, never by `OrderItemShipGroupAssoc`.
 
 ## How the OMS carries it
@@ -43,8 +43,7 @@ found by `OrderItem.shipGroupSeqId`, never by `OrderItemShipGroupAssoc`.
 - **Status:** `OrderHeader.statusId` with `OrderStatus` rows. Each item has
   its own `OrderItem.statusId`: `ITEM_CREATED`, `ITEM_APPROVED`,
   `ITEM_COMPLETED`, `ITEM_CANCELLED`, and others. See `status.md`.
-- **Cancelled quantity:** `cancel#SalesOrderItem` (`oms`
-  `orderledger/order/OrderServices.xml`) keeps `quantity`, sets
+- **Cancelled quantity:** `cancel#SalesOrderItem` keeps `quantity`, sets
   `cancelQuantity` to it, writes an `OrderItemChange` row and moves the item
   to `ITEM_CANCELLED`. The open quantity is `quantity` minus
   `cancelQuantity`.
@@ -52,16 +51,15 @@ found by `OrderItem.shipGroupSeqId`, never by `OrderItemShipGroupAssoc`.
   `orderAdjustmentTypeId`. An item adjustment carries the item's
   `orderItemSeqId`. Its `shipGroupSeqId` is the item's group, or `_NA_`
   when the order payload marks the adjustment `setShipGroup` `N`, as the
-  Shopify order import does for some adjustments. `create#SalesOrder` (`oms`
-  `order/OrderServices.xml`) sets `orderItemSeqId` to `_NA_` on an adjustment
+  Shopify order import does for some adjustments. `create#SalesOrder` sets `orderItemSeqId` to `_NA_` on an adjustment
   for the whole order.
 - **Terms:** `OrderTerm`, keyed by term type, order and `orderItemSeqId`. A
   term for the whole order has `orderItemSeqId` `_NA_`, as the Shopify order
-  import writes it (`shopify-connector` `sob/order/ShopifyOrderServices.xml`).
+  import writes it.
 - **Item to item links:** `OrderItemAssoc`, with a type such as `EXCHANGE`
   and a quantity. It has no dates. See `hierarchies.md`.
 - **Moving an item to another facility:** `process#OrderItemAllocation`
-  (`oms` `impl/OrderReservationServices.xml`). It uses the ship group the
+  uses the ship group the
   caller passes, except for a move to future inventory from a group that
   may split, which always gets a new group. Otherwise it reuses the order's latest group at the new
   facility with the same shipment method, only when that facility is

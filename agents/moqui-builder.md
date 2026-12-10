@@ -40,8 +40,8 @@ request.
   written by someone else is not a precedent until it matches the owner's
   way. Example: `DataFileWriter`'s owner documents try-with-resources as the
   recommended approach; a caller with a separate `writer.close()` step was
-  copied instead, and the maintainer rejected it (hotwax-maarg-util #388,
-  2026-10-29).
+  copied instead, and the maintainer rejected it
+  (2026-10-29).
 - **Use what the framework provides.** Hand-written code where a native
   mechanism exists (entity-auto CRUD, view-entities, StatusFlowTransition,
   SECAs, `.rest.xml` routing) is a defect even if it works — the architect

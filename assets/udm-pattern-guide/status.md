@@ -30,7 +30,7 @@ status. A history row records each change.
 - **Current state:** a `statusId` field on the record, for example
   `OrderHeader.statusId`.
 - **History:** a row in the record's status table. `change#OrderStatus`
-  (`oms` `OrderServices.xml`) updates `OrderHeader.statusId`, then writes an
+  updates `OrderHeader.statusId`, then writes an
   `OrderStatus` row with `statusDatetime`, `statusUserLogin` and
   `changeReason`.
 - **Allowed moves:** `moqui.basic.StatusFlowTransition` rows. The `Default`
@@ -41,8 +41,8 @@ status. A history row records each change.
   status to the new one and refuses the update when none exists. It also
   checks `userPermissionId`.
 - **What nobody checks for you:** `conditionExpression` on a transition. The
-  framework does not evaluate it, and `validate#StatusFlowTransition` in
-  `oms` says so too. A service that relies on a condition must test it
+  framework does not evaluate it, and `validate#StatusFlowTransition`
+  says so too. A service that relies on a condition must test it
   itself.
 
 ## Worked example
