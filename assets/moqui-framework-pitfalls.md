@@ -122,7 +122,7 @@ adds the members on the path). A member whose only job is its `<entity-condition
 table named only inside a raw `complex-alias expression="..."` string, is not "used". It is dropped from the SQL,
 and so is its condition. No error, no warning.
 
-- **Symptom:** the view returns rows the filter should exclude. A gorjana view meant to pick warranty exchange
+- **Symptom:** the view returns rows the filter should exclude. A view meant to pick warranty exchange
   orders joined a channel mapping and an exchange-credit member, each with no alias; every exchange order passed,
   and POS exchanges got a line meant for warranty ones. A raw `CASE WHEN LFT.FACILITY_TYPE_ID ...` expression failed
   with `Unknown column 'LFT.FACILITY_TYPE_ID'`, because LFT was never joined.
