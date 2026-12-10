@@ -33,7 +33,7 @@ This guide covers what is stored and why it changes.
 | Change | One change to an item, with its reason | `InventoryItemDetail`: `quantityOnHandDiff`, `availableToPromiseDiff`, `reasonEnumId` |
 | Count event | One count or correction session | `PhysicalInventory` |
 | Variance | What one count or correction changed on one item, and why | `InventoryItemVariance`: `quantityOnHandVar`, `availableToPromiseVar`, `reasonEnumId` |
-| Count decision | Whether a counted difference was applied or skipped | `InventoryVarDcsnRsn` (`poorti`), with `decisionOutcomeEnumId` `APPLIED` or `SKIPPED` |
+| Count decision | Whether a counted difference was applied or skipped | `InventoryVarDcsnRsn`, with `decisionOutcomeEnumId` `APPLIED` or `SKIPPED` |
 
 Quantity on hand is the goods on the shelf. Available to promise (ATP) is
 what can still be sold: on hand minus what is already reserved for orders.
@@ -45,31 +45,26 @@ live on the inventory item, not on a location.
 
 - **Totals come from the changes.** Never write `quantityOnHandTotal` or
   `availableToPromiseTotal` directly. Create an `InventoryItemDetail`. The
-  EECA `UpdateInventoryItemFromDetail` (`oms`
-  `entity/ProductInventory.eecas.xml`) calls `update#InventoryItemFromDetail`
-  (`oms` `product/InventoryServices.xml`). It works out the item's totals
+  EECA `UpdateInventoryItemFromDetail` calls `update#InventoryItemFromDetail`.
+  It works out the item's totals
   from its change rows. It then copies that item's ATP to an existing
   `ProductFacility.lastInventoryCount`.
-- **Reasons.** A reason is an `Enumeration` of type `IID_REASON` (`oms`
-  `data/EnumerationData.xml`), such as `VAR_DAMAGED`, `VAR_LOST`,
+- **Reasons.** A reason is an `Enumeration` of type `IID_REASON`, such as `VAR_DAMAGED`, `VAR_LOST`,
   `VAR_SAMPLE` or `CYCLE_COUNT`. The ERP feeds read the reason on the
   variance, `InventoryItemVariance.reasonEnumId`. A change row alone never
   reaches the ERP.
-- **Recording a variance.** `record#ProductVariance` (`poorti`
-  `cycleCount/InventoryCountServices.xml`) takes a product, facility,
-  quantity and reason. It calls `create#PhysicalInventory` in `poorti`
-  `FulfillmentServices.xml`, which writes the count event and each
+- **Recording a variance.** `record#ProductVariance` takes a product, facility,
+  quantity and reason. It calls the fulfillment `create#PhysicalInventory`, which writes the count event and each
   `InventoryItemVariance`. That service writes the change row only when the
   caller passes one. `record#ProductVariance` does, with the same reason,
   and moves on hand and ATP by the quantity (the reason `VAR_EQUAL_QOH_ATP`
   moves on hand to match ATP instead). Other callers include
   `adjust#InventoryDeltaByIdentification` and order rejection.
-- **What reaches the ERP.** `mantle-netsuite-connector`
-  `InventoryServices.xml` has three variance feeds:
+- **What reaches the ERP.** The ERP connector has three variance feeds:
   - `generate#InventoryAdjustmentFeedToNetSuite` posts a variance as an
     adjustment only when its reason is a member of the enumeration group
-    `IA_VAR_NETSUITE` (an `EnumerationGroupMember` row). The group is seeded
-    in the connector's `data/SeedData.xml`. Its members are each merchant's
+    `IA_VAR_NETSUITE` (an `EnumerationGroupMember` row). The connector seeds
+    the group. Its members are each merchant's
     own data, and none are seeded. Order rejection reasons (types
     `REPORT_VAR`, `REPORT_ALL_VAR`, `REPORT_NO_VAR`) are posted too. It posts
     `availableToPromiseVar`.
@@ -87,7 +82,7 @@ live on the inventory item, not on a location.
   `generate#InventoryAdjustmentFeed`, posts external resets.
 - **Negative stock.** The OMS lets quantity on hand and ATP go below zero.
   `update#InventoryItemFromDetail` refuses nothing. A reservation is made
-  even when ATP is short (`oms` `impl/OrderReservationServices.xml`).
+  even when ATP is short.
   `adjust#InventoryDeltaByIdentification` stops at zero only when
   `allowNegativeInventory` is false, and it defaults to true. Only derived
   numbers are raised to zero, such as `computedLastInventoryCount`, the
@@ -96,11 +91,9 @@ live on the inventory item, not on a location.
   sessions in `InventoryCountImport` and lines in `InventoryCountImportItem`.
   Each line keeps `systemQuantityOnHand`, the quantity on hand when counting
   started. No service works it out: the count app sends it, sign included.
-  The review view `InventoryCountReview` (`poorti`
-  `entity/InventoryCountViewEntities.xml`) proposes the variance as the
+  The review view `InventoryCountReview` proposes the variance as the
   counted sum minus that saved quantity, or minus 0 when it is empty.
-- **Applying a count.** `create#PhysicalInventory` in `poorti`
-  `cycleCount/InventoryCountServices.xml` takes each product's variance
+- **Applying a count.** The cycle count `create#PhysicalInventory` takes each product's variance
   from the caller and writes one `InventoryVarDcsnRsn` for it. For
   `APPLIED`, it sets the counted item's on hand to its current on hand plus
   the variance. It moves ATP so that the ATP of all the product's items at
@@ -111,19 +104,17 @@ live on the inventory item, not on a location.
   `CYCLE_CNT_IN_PRGS`, `CYCLE_CNT_CMPLTD`, `CYCLE_CNT_CLOSED`, or to
   `CYCLE_CNT_CNCL`. A session moves `SESSION_CREATED`, `SESSION_ASSIGNED`,
   `SESSION_SUBMITTED`, `SESSION_APPROVED`, or to `SESSION_VOIDED`. It can go
-  back from submitted to assigned for a recount (`poorti`
-  `data/SeedData.xml`).
+  back from submitted to assigned for a recount.
 - **Count limits.** The OMS has no setting that applies small differences on
   its own. A person decides each product, `APPLIED` or `SKIPPED`, with a
   decision reason of type `INV_VAR_DECISION_RSN`. A limit, in units or in
   percent, is new. Ask the Expert User where it is set.
 - **Safety stock.** `ProductFacility.minimumStock` holds what one facility
-  keeps back. `update#ProductFacility` (`oms` `product/ProductServices.xml`)
+  keeps back. `update#ProductFacility`
   sets `computedLastInventoryCount` to `lastInventoryCount` minus
   `minimumStock`, or 0 when that is below 0. On hand and the item's ATP do
   not change, so store staff still see the item's ATP.
-- **Online ATP.** `get#ProductOnlineAtp` (`oms`
-  `product/InventoryServices.xml`) sums `computedLastInventoryCount` over
+- **Online ATP.** `get#ProductOnlineAtp` sums `computedLastInventoryCount` over
   the facilities that may sell online. It then takes off a hold for the
   whole channel: the `minimumStock` on the product's `ProductFacility` at
   the facility of type `CONFIGURATION`. When the call names a facility

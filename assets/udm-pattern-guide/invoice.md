@@ -34,19 +34,18 @@ applications.
 
 ## How the OMS carries it
 
-- **Types:** `oms` `data/EnumerationData.xml` seeds two invoice types.
+- **Types:** the OMS seeds two invoice types.
   `SALES_INVOICE` is what a customer owes the company. `CUST_RTN_INVOICE`
   is what the company owes a customer for a return, the ERP's credit memo.
   The line types include a returned product (`CRT_PROD_ITEM`), the return's
   sales tax (`CRT_SALES_TAX_ADJ`), its discount (`CRT_DISCOUNT_ADJ`) and a
   store credit issued (`STORE_CREDIT_ISSUANCE`).
 - **One create writes the whole invoice:** `Invoice` has a many
-  relationship to `InvoiceItem` with the short alias `items` (`oms`
-  `entity/UdmEntities.xml`). The entity-auto `create#` also writes the
+  relationship to `InvoiceItem` with the short alias `items`. The entity-auto `create#` also writes the
   related rows it is given, so one `create#` with an `items` list writes the
   header and its lines.
-- **A credit memo:** `create#ReturnCreditMemoInvoice`
-  (`mantle-netsuite-connector` `NetSuiteReturnServices.xml`) writes a
+- **A credit memo:** the ERP connector's `create#ReturnCreditMemoInvoice`
+  writes a
   `CUST_RTN_INVOICE` from the customer to the company. Its first lines are
   the returned goods (`CRT_PROD_ITEM`) and one discount line
   (`CRT_DISCOUNT_ADJ`) for each discount. A `ReturnItemBilling` row ties each
@@ -54,18 +53,17 @@ applications.
   When the ERP answers, `update#ReturnCreditMemoInvoiceFromMemo` adds a tax
   line (`CRT_SALES_TAX_ADJ`) when there is tax, and a tax variance line
   (`CRT_TAX_VARIANCE`) when the variance is above zero.
-- **A store credit invoice:** `create#ReturnStoreCreditInvoice` (same file)
+- **A store credit invoice:** `create#ReturnStoreCreditInvoice` (also in the ERP connector)
   writes a `SALES_INVOICE` from the company to the customer, with one
   `STORE_CREDIT_ISSUANCE` line. That line names the credit memo's first line
   as its parent.
 - **Order line billing:** `OrderItemBilling` is defined. No OMS service
   writes it today.
 - **Status:** `Invoice.statusId`, status type `INVOICE_STATUS`, with the
-  moves in `oms` `data/StatusData.xml`. In process, approved, ready (it
+  moves seeded as status flow transitions. In process, approved, ready (it
   exists in the ERP), paid, cancelled. Paid can move back to ready. No OMS
   service writes an `InvoiceStatus` history row today.
-- **Total and unpaid:** `get#InvoiceTotal` (`oms`
-  `service/co/hotwax/oms/invoice/InvoiceServices.xml`) adds up each line's
+- **Total and unpaid:** `get#InvoiceTotal` adds up each line's
   quantity times its amount, with an empty quantity counted as 1. It adds up
   `amountApplied` of every `PaymentApplication` row where the invoice is
   either `invoiceId` or `toInvoiceId`. Unpaid is the difference. No field
@@ -73,9 +71,8 @@ applications.
 - **Three kinds of application:** a payment settles an invoice (`paymentId`
   and `invoiceId`). An invoice settles another invoice (`invoiceId` pays,
   `toInvoiceId` is paid). A payment settles another payment (`toPaymentId`).
-  The entity's description in `oms` `entity/UdmEntities.xml` says so.
-- **One invoice pays another:** `apply#InvoiceToInvoice` (`oms`
-  `InvoiceServices.xml`) refuses two invoices that do not face each other
+  The entity's own description says so.
+- **One invoice pays another:** `apply#InvoiceToInvoice` refuses two invoices that do not face each other
   (the payer of one must be the payee of the other), or that differ in
   currency, or that are not ready or paid. It applies no more than either
   invoice's unpaid amount, writes one `PaymentApplication` row, then calls
@@ -83,16 +80,14 @@ applications.
   writes nothing.
 - **Paid:** `settle#InvoiceStatus` moves a ready invoice to paid when
   nothing is unpaid, and a paid one back to ready when something is.
-- **Taking an application back:** `unapply#Invoice` (`oms`
-  `InvoiceServices.xml`) sets `amountApplied` to zero and keeps the old
+- **Taking an application back:** `unapply#Invoice` sets `amountApplied` to zero and keeps the old
   amount in `amountOriginallyApplied`. The row stays as history. Both
   invoices settle again.
 - **Who calls these services today:** no service, screen or job on main
   calls `get#InvoiceTotal`, `apply#InvoiceToInvoice`, `settle#InvoiceStatus`
   or `unapply#Invoice`. The ERP connector writes its own `PaymentApplication`
   rows and sets the paid status with `update#` on `Invoice`, after the ERP
-  confirms the money (`mantle-netsuite-connector`
-  `NetSuiteReturnSettlementServices.xml`). A new design that applies or
+  confirms the money. A new design that applies or
   reads applications uses the four services.
 
 ## Worked example
