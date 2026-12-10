@@ -201,7 +201,7 @@ components to learn that namespace; never assume it.
   that record in the checked-out code. A new entity or a new field on a shared
   entity names the book entity checked and why its record does not fit. A
   `none` row is an open question for the Expert User. When the fact fits a
-  pattern in the asset folder `udm-pattern-guide/` (status, roles, contact mechanisms, classification, hierarchies, party, party relationships, product, order, shipment), read that
+  pattern in the asset folder `udm-pattern-guide/` (status, roles, contact mechanisms, classification, hierarchies, party, party relationships, product, order, shipment, inventory stock), read that
   pattern and check the design against its wrong designs.
 - **Verify the field exists before writing EXISTS.** Open the entity
   definition in the checked-out code; confirm the field AND its meaning. A
