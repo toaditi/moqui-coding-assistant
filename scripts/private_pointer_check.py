@@ -11,12 +11,13 @@ from pathlib import Path
 
 HOTWAX_CODE_PATH = re.compile(r"\bco/hotwax/[\w./-]*")
 REPO_POINTERS = (
-    ("repo link", re.compile(r"github\.com/((?:hotwax|hotwaxsystems)/[\w.-]+)", re.IGNORECASE)),
+    ("repo name or link", re.compile(r"(?<![\w.-])((?:hotwax|hotwaxsystems)/[\w.-]+)")),
     ("issue or PR number", re.compile(r"\b((?:hotwax|hotwaxsystems)/[\w.-]+)#\d+", re.IGNORECASE)),
 )
 CODE_FILE_NAME = re.compile(r"(?<![\w*.-])([A-Za-z]\w*\.(?:xml|groovy|java|ftl))(?![\w.-])")
 NAMED_REPO_POINTERS = (
     ("component location", re.compile(r"component://([\w-]+)")),
+    ("component folder", re.compile(r"\bcomponent/([\w-]+)/")),
     ("path in a repo", re.compile(r"(?<![\w/.-])([a-z][\w-]*)/(?:service|entity|data|screen|src|template|graphql|docs)/")),
     ("issue or PR number", re.compile(r"\b([a-z][\w-]*-[\w-]+)`?\s*(?:PR\s*)?#\d+")),
 )
@@ -62,7 +63,9 @@ def is_private_hotwax_repo(name: str) -> bool:
 def load_public_file_names() -> None:
     for repo in PUBLIC_CODE_REPOS:
         tree = subprocess.run(["gh", "api", f"repos/{repo}/git/trees/HEAD?recursive=1", "--jq", ".tree[].path"],
-                              capture_output=True, text=True, check=True)
+                              capture_output=True, text=True)
+        if tree.returncode != 0:
+            sys.exit(f"Cannot read the file list of {repo}. Sign the GitHub CLI in.")
         public_file_names.update(path.rsplit("/", 1)[-1] for path in tree.stdout.splitlines())
 
 
@@ -85,8 +88,11 @@ def load_private_component_names() -> None:
     words = english_words()
     for owner in PRIVATE_REPO_OWNERS:
         repos = subprocess.run(["gh", "api", "--paginate", f"orgs/{owner}/repos?type=private&per_page=100",
-                                "--jq", ".[].name"], capture_output=True, text=True, check=True)
-        for name in repos.stdout.split():
+                                "--jq", ".[].name"], capture_output=True, text=True)
+        names = repos.stdout.split()
+        if repos.returncode != 0 or not names:
+            sys.exit(f"Cannot list the private repositories of {owner}. Sign the GitHub CLI in with read access to them.")
+        for name in names:
             for component in {name, name.removeprefix("hotwax-")}:
                 if not is_plain_english(component, words):
                     private_component_names.add(component)

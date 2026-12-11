@@ -55,15 +55,17 @@ python3 scripts/private_pointer_check.py --root .
 ```
 
 It asks GitHub which HotWax repositories are private, so it needs the GitHub
-CLI signed in with read access to them. It fails on:
+CLI signed in with read access to them. It stops with an error when it cannot
+list them. It fails on:
 
-- a path into HotWax component code, such as `co/hotwax/...` or `component://<private repo>/`;
+- a path into HotWax component code, or a component location in a private repository;
 - a link, path, or issue or PR number of a HotWax repository not confirmed public;
-- the name of a private HotWax repository, such as a component name in backticks;
-- a code file name, such as `OrderExtendedEntities.xml`, that no public Moqui repository has.
+- the name of a private HotWax repository;
+- a code file name that no public Moqui repository has.
 
 Name the service, entity or field instead, or copy the code piece into the
-text. Paths and lines in the public Moqui framework are fine.
+text. Paths and lines in the public Moqui framework are fine. A made-up file
+name in an example is flagged too, so describe it in words.
 
 ## Why an agent team?
 
