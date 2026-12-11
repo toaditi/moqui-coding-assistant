@@ -45,6 +45,26 @@ contract and troubleshooting notes.
   framework pitfalls, house rules, authoring philosophy, integration patterns,
   the HEMP requirements method, agent orchestration, integration testing, and more.
 
+## Before a pull request to this plugin
+
+This repository is public. The OMS code it teaches from is private. Before you
+open a pull request, run:
+
+```bash
+python3 scripts/private_pointer_check.py --root .
+```
+
+It asks GitHub which HotWax repositories are private, so it needs the GitHub
+CLI signed in with read access to them. It fails on:
+
+- a path into HotWax component code, such as `co/hotwax/...` or `component://<private repo>/`;
+- a link, path, or issue or PR number of a HotWax repository not confirmed public;
+- the name of a private HotWax repository, such as a component name in backticks;
+- a code file name, such as `OrderExtendedEntities.xml`, that no public Moqui repository has.
+
+Name the service, entity or field instead, or copy the code piece into the
+text. Paths and lines in the public Moqui framework are fine.
+
 ## Why an agent team?
 
 Because coding was never the bottleneck — **supervision** was. One
