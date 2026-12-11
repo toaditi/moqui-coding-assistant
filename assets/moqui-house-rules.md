@@ -230,7 +230,7 @@ statements, then find each fact's book entity in this plugin's asset
 on a shared entity, is a flag: name the book entity you checked and why its
 record does not fit. A fact the asset marks `none` is an open question for the
 Expert User, not a new entity inside the design. When the fact fits a pattern
-in `udm-pattern-guide/`, such as status, roles, contact mechanisms, classification, hierarchies, party, party relationships, product, order, shipment, invoice or inventory stock, follow that pattern's OMS records and
+in `udm-pattern-guide/`, such as status, roles, contact mechanisms, classification, hierarchies, party, party relationships, product, order, shipment, invoice, inventory stock, inventory holding or inventory moving, follow that pattern's OMS records and
 avoid its listed wrong designs.
 
 **D18. An AI agent reads the application's data through GraphQL.** When an
