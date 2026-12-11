@@ -71,19 +71,21 @@ pull request; the pitfalls file describes the one known case, a sub-call whose
 failure must not mark the caller's transaction. `transaction="ignore"` needs the
 sponsor's approval. For long work use `transaction-timeout`.
 
-**C10. No lock on a save without the Expert User's yes.** Do not add a row
+**C10. No new lock on a save without the Expert User's yes.** Do not add a row
 lock, a `for-update` read followed by a second check, a `semaphore` on a save
 service, or any other guard against two saves at once. Do not ask for a guard
 in a review, and never count its absence as a finding. Two saves of the same
 record in the same second (a double click, a retry, two people) is not a reason
-on its own. When a guard
-seems needed, name the real case and its harm with a number from production,
-and ask the Expert User before anyone builds it. Build it only after a yes, and
-name that yes in the pull request. Once agreed, lock a real row with
+on its own. When a guard seems needed, name the real case and its harm with a
+number: from production, or from a worked example for a new feature. Ask the
+Expert User before anyone builds it. Build it only after a yes, and name that
+yes in the pull request. Once agreed, lock a real row with
 `<entity-find-one ... for-update="true"/>` inside the service transaction.
 `semaphore="wait"` with `semaphore-parameter` does not serialize calls that
-start together. Test a lock with parallel calls, never one at a time. A job's
-single-instance `semaphore` is not a save guard, and C10 does not cover it.
+start together. Test a lock with parallel calls, never one at a time.
+C10 is about adding a guard. A lock already in the code stays, also when the
+code around it is moved or rewritten. A single-instance `semaphore` on a job or
+a long-running service (one run at a time) is not a save guard.
 
 **C11. Use the verbs the codebase already uses.** Count them before naming a
 service: `grep -rhoE '<service verb="[a-zA-Z]+"' . | sort | uniq -c | sort -rn`.
@@ -284,7 +286,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `in-map="true"`, `in-map="context"`, `out-map="context"` | C4, C6 |
 | `.remove(`, `.put(` or `<set field=` on an in-parameter | C7 |
 | `transaction=` on a service or service-call | C9 |
-| `for-update=`, `forUpdate(`, `semaphore=` on a service that saves a record, or a second read of a row just before its save | C10 |
+| a new `for-update=`, `forUpdate(`, a second read of a row just before its save, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request | C10 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |

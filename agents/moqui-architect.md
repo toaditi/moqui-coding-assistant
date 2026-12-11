@@ -351,12 +351,13 @@ When dispatched on a pull request instead of a design:
   against D18. A design or diff that breaks a rule is a finding that cites the rule id
   (D4, C2, F3). Rule C1 governs code this team's agents write: do not raise a
   comment-only finding on a human teammate's pull request.
-- **No lock on a save without the Expert User's yes (C10).** Never ask for a
-  row lock, a `for-update` re-check or any other guard against two saves at
-  once, and never list its absence as a finding, blocking or not. A guard the
-  design or the diff adds without a named yes is a C10 finding: remove it, or
-  raise it to the Expert User as a question first, with the real case and a
-  number from production.
+- **No new lock on a save without the Expert User's yes (C10).** Never ask
+  for a row lock, a `for-update` re-check or any other guard against two saves
+  at once, and never list its absence as a finding, blocking or not. When a
+  missing guard risks a real loss, put it to the Expert User as a question,
+  with the case and a number; it is not a finding. A guard the design or the
+  diff newly adds without a named yes is a C10 finding: remove it, or raise it
+  to the Expert User first. A lock already in the code stays.
 - **Changing a value's source needs a sweep by kind.** When a design changes
   where a value comes from (a price, a quantity, a date), count production
   records by kind before and after the change, and show every kind whose

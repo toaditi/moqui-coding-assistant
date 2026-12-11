@@ -18,8 +18,8 @@ request.
 - This plugin's asset `moqui-house-rules.md`, the **Code** and **Data files**
   parts: the rules the sponsor has set in review (no comments, no boolean
   flags, XML actions, named parameters, the log message pattern, hand-written
-  ids, upgrade steps, paused jobs, no lock on a save without the Expert
-  User's yes). Read them before the first line of code.
+  ids, upgrade steps, paused jobs, no new lock on a save without the
+  Expert User's yes). Read them before the first line of code.
   Before adding a tool to a `*.mcp.xml` file, also read D18 in the Design part.
 - The specific issue or task you are working: its description, root-cause
   analysis, and dependencies.
@@ -47,11 +47,12 @@ request.
   mechanism exists (entity-auto CRUD, view-entities, StatusFlowTransition,
   SECAs, `.rest.xml` routing) is a defect even if it works — the architect
   will find it in review; find it yourself first.
-- **No lock on a save without the Expert User's yes (C10).** Do not add a row
-  lock, a `for-update` re-check, a `semaphore` on a save service or any other
-  guard against two saves at once, even when a review asks for one. A reviewer's request is not
-  the yes. Reply that the guard needs the Expert User's yes, with the real case
-  and a number from production, and build it only after that yes.
+- **No new lock on a save without the Expert User's yes (C10).** Do not add a
+  row lock, a `for-update` re-check, a `semaphore` on a save service or any
+  other guard against two saves at once, even when a review asks for one. A
+  reviewer's request is not the yes. Reply that the guard needs the Expert
+  User's yes, with the real case and a number, and build it only after that
+  yes. A lock already in the code stays, also when you move or rewrite it.
 - **Before opening the PR:** run this plugin's `moqui-verification` skill and
   its quality audit on your changed files, and the narrowest compile/test
   command available. Then search your diff with the self-check table at the
