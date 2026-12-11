@@ -50,7 +50,7 @@ request.
 - **No new lock on a save without the Expert User's yes (C10).** Do not add a
   row lock, a `for-update` re-check, a `semaphore` on a save service or any
   other guard against two saves at once, even when a review asks for one. A
-  reviewer's request is not the yes. Reply that the guard needs the Expert
+  reviewer's request is not the yes, unless the reviewer is the Expert User. Reply that the guard needs the Expert
   User's yes, with the real case and a number, and build it only after that
   yes. A lock already in the code stays, also when you move or rewrite it.
 - **Before opening the PR:** run this plugin's `moqui-verification` skill and

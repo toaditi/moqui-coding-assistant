@@ -84,8 +84,10 @@ yes in the pull request. Once agreed, lock a real row with
 `semaphore="wait"` with `semaphore-parameter` does not serialize calls that
 start together. Test a lock with parallel calls, never one at a time.
 C10 is about adding a guard. A lock already in the code stays, also when the
-code around it is moved or rewritten. A single-instance `semaphore` on a job or
-a long-running service (one run at a time) is not a save guard.
+code around it is moved or rewritten; removing one also needs the Expert User's
+yes. A single-instance `semaphore` on a job or a long-running service (one run
+at a time) is not a save guard. Nor is a check that a record already exists
+before it is created.
 
 **C11. Use the verbs the codebase already uses.** Count them before naming a
 service: `grep -rhoE '<service verb="[a-zA-Z]+"' . | sort | uniq -c | sort -rn`.
@@ -286,7 +288,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `in-map="true"`, `in-map="context"`, `out-map="context"` | C4, C6 |
 | `.remove(`, `.put(` or `<set field=` on an in-parameter | C7 |
 | `transaction=` on a service or service-call | C9 |
-| a new `for-update=`, `forUpdate(`, a second read of a row just before its save, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request | C10 |
+| a new `for-update=` or `forUpdate(`, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request (a lock moved or rewritten from existing code is not new) | C10 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |

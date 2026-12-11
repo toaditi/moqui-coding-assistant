@@ -356,8 +356,10 @@ When dispatched on a pull request instead of a design:
   at once, and never list its absence as a finding, blocking or not. When a
   missing guard risks a real loss, put it to the Expert User as a question,
   with the case and a number; it is not a finding. A guard the design or the
-  diff newly adds without a named yes is a C10 finding: remove it, or raise it
-  to the Expert User first. A lock already in the code stays.
+  diff newly adds without a named yes is a C10 finding: ask where the yes is,
+  and if there is none, remove the guard or raise it to the Expert User first.
+  A lock already in the code stays; a diff that drops one without a yes is a
+  C10 finding.
 - **Changing a value's source needs a sweep by kind.** When a design changes
   where a value comes from (a price, a quantity, a date), count production
   records by kind before and after the change, and show every kind whose
