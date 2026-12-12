@@ -23,5 +23,6 @@ here.
 | Shipment | Vol 1, ch 5 | `shipment.md` |
 | Invoice | Vol 1, ch 7 | `invoice.md` |
 | Inventory stock | Vol 1, ch 3 | `inventory-stock.md` |
+| Business rules | Vol 3, ch 8 | `business-rules.md` |
 
 More patterns are added one at a time, each with its own exam.
