@@ -24,5 +24,7 @@ here.
 | Invoice | Vol 1, ch 7 | `invoice.md` |
 | Inventory stock | Vol 1, ch 3 | `inventory-stock.md` |
 | Business rules | Vol 3, ch 8 | `business-rules.md` |
+| Inventory holding | Vol 1, ch 4 and 5 | `inventory-holding.md` |
+| Inventory moving | Vol 1, ch 5 and 4 | `inventory-moving.md` |
 
 More patterns are added one at a time, each with its own exam.

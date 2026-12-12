@@ -39,7 +39,17 @@ with it.
 **C5. Service logic is XML actions.** `entity-find`, `set`, `if`, `iterate`,
 `service-call`. Put joining and filtering in a view-entity so the service stays a
 few declarative steps. Before writing a loop with lookups, ask what one query
-would return. No new files under `script/`. No `type="java"` class that only
+would return. Do not read a second list from the database, then loop over the
+first list and search the second one (`list.find { }` inside `iterate`,
+`collect` or `each`) to patch each row after the fact. Read the related fact
+with a query that says what it reads: for a list, a view-entity that joins it
+(for "the newest X", a `sub-select` member that finds the newest date, joined
+back to the row on that date, D15); for one record, `entity-find` with
+`limit="1"` and `order-by` on the date, newest first. A list search or a map
+lookup inside a loop hides the join and reads as a lookup table. Do not copy
+this shape from existing code. When either list comes back from an outside
+system in one call, no view can join it; matching the rows in memory is fine. No new files under
+`script/`. No `type="java"` class that only
 wraps finds and service calls. No new closure inside an existing script: add a
 service and call it. A real algorithm goes in a class under `src/` that the
 actions call. A one-line `<script>` is fine.
@@ -230,7 +240,7 @@ statements, then find each fact's book entity in this plugin's asset
 on a shared entity, is a flag: name the book entity you checked and why its
 record does not fit. A fact the asset marks `none` is an open question for the
 Expert User, not a new entity inside the design. When the fact fits a pattern
-in `udm-pattern-guide/`, such as status, roles, contact mechanisms, classification, hierarchies, party, party relationships, product, order, shipment, invoice, inventory stock or business rules, follow that pattern's OMS records and
+in `udm-pattern-guide/`, such as status, roles, contact mechanisms, classification, hierarchies, party, party relationships, product, order, shipment, invoice, inventory stock, business rules, inventory holding or inventory moving, follow that pattern's OMS records and
 avoid its listed wrong designs.
 
 **D18. An AI agent reads the application's data through GraphQL.** When an
@@ -279,6 +289,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |
 | `<render-mode>`, `.css`, `.js` in a screen change | C15 |
+| a database list, or a map built from it, searched with `.find`, `.findAll`, `.findResult` or `[key]` inside `iterate`, `collect` or `each` | C5 |
 | `?: 0`, `?: -1` on a number | C16 |
 | a hand-written id of 100000 or more, or longer than 20 characters | F1 |
 | anything under `upgrade/` or a `ServiceJob` row, with no `UpgradeSteps.md` | F3 |
