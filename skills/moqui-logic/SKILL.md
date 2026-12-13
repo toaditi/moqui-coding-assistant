@@ -26,6 +26,7 @@ description: Author or edit Moqui business logic (XML actions or Groovy) while p
 - Do not change script behavior without checking the caller contract.
 - Do not reach for Groovy when XML actions can express the logic cleanly. XML first; Groovy only when XML is genuinely the wrong tool.
 - Do not let an inline `<script>` block grow past ~30% of the service body. Redesign toward XML actions over a view-entity, or move a real algorithm into a class under `src/` that the actions call. Do not add a new `script/**/*.groovy` file, a new closure in an existing script, or a `type="java"` wrapper class. See House rules C5.
+- Do not read a second list from the database and search it inside a loop over the first (`list.find { }` in `iterate`, `collect` or `each`) to patch each row. For a list, read the related fact through a view-entity that joins it (the newest one through a `sub-select` member); for one record, `entity-find` with `limit="1"` and `order-by` date descending. Do not copy this shape from existing code. See House rules C5.
 - Do not write comments, boolean flag variables, alias variables, `in-map="true"`, or a `transaction` attribute, and do not edit the maps and lists passed in. Log messages follow `[Entity] [Context] - [Action]`. See House rules C1 to C12.
 - Do not introduce Groovy utilities or helpers when the component already has a clearer local pattern.
 - Do not use broad refactors when the task only needs a local behavior correction.
