@@ -124,6 +124,16 @@ text, defaults and drop-downs.
   purpose lives in a separate purpose entity, read through the view for that
   domain.
 
+**C17. A classification is never a Kind.** A field, record or enumeration that
+sorts things into groups is a Type, as in the data model: `EnumerationType`,
+`PartyType`, `ProductType`, `statusTypeId`. Never call it Kind, Category or Sort.
+This holds for the id, its prefix, its description and the prose about it. When
+a name or description names the classification, the word is Type: description
+"Shipping label types", "label type" in a design, never `LABEL_KIND`, a
+`LBLK_` prefix or "label kinds". It holds when the code around it says kind: a
+new name never says kind, and an existing name is cited as it is. A record the
+data model already names, such as `ProductCategory`, keeps its name.
+
 ## Data files
 
 **F1. A primary key written by hand is a readable id or a number below 100000.**
@@ -286,6 +296,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `.remove(`, `.put(` or `<set field=` on an in-parameter | C7 |
 | `transaction=` on a service or service-call | C9 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
+| `Kind`, `KIND`, `Category`, `Sort`, a `K` prefix for kind, or "kind" in a new id, field or description (an existing name cited as it is is not a hit) | C17 |
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |
 | `<render-mode>`, `.css`, `.js` in a screen change | C15 |

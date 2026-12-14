@@ -15,6 +15,7 @@ description: Author or edit Moqui entities and view-entities while preserving lo
    - fully qualified entity names when referencing entities (e.g. `org.apache.ofbiz.order.order.OrderHeader`), matching Moqui convention; use the same qualified pattern in data files and other framework artifacts
    - `short-alias` on entities and relationships where the component uses them
    - `<description>` blocks
+   - a field, entity or enumeration type that classifies is a Type (`productTypeId`), never Kind, Category or Sort. An existing name is cited as it is, and a record the data model already names, such as `ProductCategory`, keeps its name: house rule C17 in `assets/moqui-house-rules.md`
 4. Keep structural changes narrow:
    - prefer extending an existing entity file when it already owns the same area
    - add indexes, relationships, and audit or encryption flags only where the requirement justifies them
