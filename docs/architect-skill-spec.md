@@ -186,7 +186,7 @@ SELF-LINT COVERAGE, not in code reading:
 
 ## Round 5 — native graph I/O in the native-first ladder (2026-07-24, harvest)
 
-Source: the order-mirror design engagement (sim-routing). A design flattened each order's entity
+Source: the order-mirror design engagement. A design flattened each order's entity
 graph and wrote it to the LIVE mirror with a per-table raw-JDBC MERGE — the architect's native-first
 ladder did not catch it. Moqui moves an entity GRAPH natively in **both** directions; ladder rung 1
 now names it, and `assets/moqui-master-entity.md` + the `moqui-master-entity` skill carry the full
@@ -209,7 +209,7 @@ reference.
 
 ## Round 6 — MDM in the native-first ladder (2026-07-24, harvest)
 
-Source: the order-mirror implementation plan (sim-routing). The plan's `mirror#Orders` service hand-rolled a
+Source: the order-mirror implementation plan. The plan's `mirror#Orders` service hand-rolled a
 Groovy loop over the approved-order list, wrapping each order in `runRequireNew` for per-record isolation —
 re-implementing exactly what the Data Manager does natively. Rung 4 already named "DataManager for imports" but
 only as a bare noun (no detection cue, unlike the DataFeed cue beside it); it now carries the trigger, and the
