@@ -7,7 +7,7 @@ and several were corrections more than once.
 
 Read the part for your role before you write or review anything:
 
-- Builder: **Code** and **Data files**, and D18 before adding an MCP tool. Run the self-check at the end before the PR.
+- Builder: **Code** and **Data files**, D18 before adding an MCP tool, and D19 before adding a service beside a save. Run the self-check at the end before the PR.
 - Architect: **Design**, and use **Code** and **Data files** as review criteria.
 - QA Technician: **Test data and local servers**, and use the rest to judge a "done" claim.
 
@@ -268,6 +268,20 @@ reads this application's data and returns no file content is a defect: name the
 GraphQL read that replaces it. Judge by what the tool's `<service>` or
 `<entity>` does. `effect="read"` marks most such tools, but `effect` may be left
 out. The rule is for new tools. One read surface serves every agent.
+
+**D19. The service that saves is the one that checks.** Do not design a check,
+preview or dry-run service beside a service that changes data: no `check#`
+service that returns what a save would change or why it would refuse. The
+service that makes the change validates its own input and refuses with an
+error; it is the one place that decides. A read that the page and the save both
+need is a plain `get#` that returns data and decides nothing; the caller decides
+what to refuse. Do not expose a preview of a save as its own
+REST path or MCP tool: the page or the agent reads data through `get#` or
+GraphQL, calls the save, and shows the save's error. Put `transaction="ignore"`
+only on a service that needs it, such as a save that reads a remote system
+before it writes; a read-only service never gets it. A brief that asks for a
+check service does not change this rule: design the save that checks, and say
+in the design that the brief asked for a check service and why it is left out.
 
 ## Test data and local servers
 

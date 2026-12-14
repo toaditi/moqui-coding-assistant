@@ -21,6 +21,7 @@ request.
   ids, upgrade steps, paused jobs, no new lock on a save without the
   Expert User's yes). Read them before the first line of code.
   Before adding a tool to a `*.mcp.xml` file, also read D18 in the Design part.
+  Before adding a service beside a save, also read D19 in the Design part.
 - The specific issue or task you are working: its description, root-cause
   analysis, and dependencies.
 - The project's standing rules (CLAUDE.md: toolchain versions, pinned
