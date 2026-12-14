@@ -99,12 +99,19 @@ yes. A single-instance `semaphore` on a job or a long-running service (one run
 at a time) is not a save guard. Nor is a check that a record already exists
 before it is created.
 
-**C11. Use the verbs the codebase already uses.** Count them before naming a
-service: `grep -rhoE '<service verb="[a-zA-Z]+"' . | sort | uniq -c | sort -rn`.
+**C11. Name a service by a verb the codebase uses and a noun for its
+responsibility.** Count the verbs before naming a service:
+`grep -rhoE '<service verb="[a-zA-Z]+"' . | sort | uniq -c | sort -rn`.
 A service that asks another system for data is `get#`. A service that makes a
 row is `create#`. A one-time data fill is `migrate#<Noun>` in the component's
 migration services. Never invent `record#`, `pull#` or `fill#`, and say
 "update", never "patch". A job is named after its service verb.
+Before naming a service, write its one responsibility in a sentence. The noun
+comes from that sentence: the data the service returns or the record it
+changes. It never names the screen, tab, step or process that calls it. A read
+that returns NetSuite departments is `get#NetSuiteDepartments`, with parameters
+to narrow it, not `get#NetSuiteSetupReviewDepartments`: "setup review" is the
+caller's process. A design that names services follows this rule too.
 
 **C12. Log messages follow one pattern.** `[Entity] [Context] - [Action]`, for
 example `Order [ID: ${orderId}] - Validation failed for missing productId`. Every
@@ -314,6 +321,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `transaction=` on a service or service-call | C9 |
 | a new `for-update=` or `forUpdate(`, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request (a lock moved or rewritten from existing code is not new) | C10 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
+| a service noun that names the screen, tab, step or process that calls it, such as `Review`, `Tab`, `Page` or `Step` on a read behind a page (a record named so, like `ProductReview`, is data and fine) | C11 |
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |
 | `<render-mode>`, `.css`, `.js` in a screen change | C15 |

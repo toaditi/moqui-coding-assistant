@@ -347,6 +347,8 @@ When dispatched on a pull request instead of a design:
 - **House rules are design and review criteria.** Read this plugin's asset
   `moqui-house-rules.md` before authoring or reviewing: the **Design** part
   for a design, and the **Code** and **Data files** parts for a pull request.
+  A design that names services also follows C11: each name is a verb the
+  codebase uses and a noun for the service's one responsibility.
   A pull request that adds a tool to a `*.mcp.xml` file is also checked
   against D18. A design or diff that breaks a rule is a finding that cites the rule id
   (D4, C2, F3). Rule C1 governs code this team's agents write: do not raise a
