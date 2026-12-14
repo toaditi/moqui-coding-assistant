@@ -20,6 +20,7 @@ GITHUB_REF = re.compile(
     r"(?:https?://github\.com/([\w.-]+)/([\w.-]+)/(?:issues|pull)/(\d+))|(?:\b([\w.-]+)/([\w.-]+)#(\d+))"
 )
 BODY_ISSUE = re.compile(r"\b(?:closes|fixes|resolves|part of)\s+#(\d+)", re.IGNORECASE)
+SHORT_REF = re.compile(r"(?<![\w./-])#(\d+)\b")
 AGENT_ID = re.compile(r"agentId[\"':\s]+([A-Za-z0-9_-]{6,})")
 GH_TIMEOUT_SECONDS = 15
 
@@ -80,18 +81,23 @@ def github_refs(text: str) -> list[str]:
     return refs
 
 
-def issue_facts(ref: str) -> dict | None:
+def github_item(ref: str) -> dict | None:
     owner_repo, number = ref.split("#")
     owner, repo = owner_repo.split("/")
     command = ["gh", "api", "graphql", "-f", f"query={ISSUE_QUERY}", "-f", f"owner={owner}", "-f", f"repo={repo}",
                "-F", f"number={number}"]
     try:
         answer = subprocess.run(command, capture_output=True, text=True, timeout=GH_TIMEOUT_SECONDS)
-        found = json.loads(answer.stdout)["data"]["repository"]["issueOrPullRequest"]
+        return json.loads(answer.stdout)["data"]["repository"]["issueOrPullRequest"]
     except Exception:
         return None
+
+
+def issue_facts(ref: str) -> dict | None:
+    found = github_item(ref)
     if not found:
         return None
+    owner, repo = ref.split("#")[0].split("/")
     if found["__typename"] != "PullRequest":
         return found
     closing = found["closingIssuesReferences"]["nodes"]
@@ -146,19 +152,45 @@ def check_agent_call(tool_input: dict) -> None:
              f"Set model to \"{model}\", or set the issue's Effort field for an exception.{unread}")
 
 
+def links_to_worker(ref: str, worker_refs: list[str]) -> bool:
+    facts = issue_facts(ref)
+    return bool(facts) and f"{facts['repository']['nameWithOwner']}#{facts['number']}".lower() in worker_refs
+
+
+def deny_resume(tool_input: dict, worker: dict) -> None:
+    deny(f"Agent team rule: worker {tool_input.get('to')} ({worker['role']}) was started for "
+         f"{', '.join(worker['refs'])}. A new issue or PR gets a fresh worker; start one with the Agent tool.")
+
+
+def check_full_refs(tool_input: dict, worker: dict, named: list[str]) -> None:
+    if set(named) & set(worker["refs"]):
+        return
+    if any(links_to_worker(ref, worker["refs"]) for ref in named):
+        return
+    deny_resume(tool_input, worker)
+
+
+def check_short_refs(tool_input: dict, worker: dict) -> None:
+    if not worker["refs"]:
+        return
+    home_repo = worker["refs"][0].split("#")[0]
+    for number in dict.fromkeys(SHORT_REF.findall(tool_input.get("message", ""))):
+        ref = f"{home_repo}#{number}"
+        if ref in worker["refs"] or not github_item(ref):
+            continue
+        if not links_to_worker(ref, worker["refs"]):
+            deny_resume(tool_input, worker)
+
+
 def check_resume(tool_input: dict) -> None:
     worker = load_workers().get(tool_input.get("to", ""))
     if not worker:
         return
     named = github_refs(tool_input.get("message", ""))
-    if not named or set(named) & set(worker["refs"]):
-        return
-    for ref in named:
-        facts = issue_facts(ref)
-        if facts and f"{facts['repository']['nameWithOwner']}#{facts['number']}".lower() in worker["refs"]:
-            return
-    deny(f"Agent team rule: worker {tool_input.get('to')} ({worker['role']}) was started for "
-         f"{', '.join(worker['refs'])}. A new issue or PR gets a fresh worker; start one with the Agent tool.")
+    if named:
+        check_full_refs(tool_input, worker, named)
+    else:
+        check_short_refs(tool_input, worker)
 
 
 def record_worker(tool_input: dict, tool_response) -> None:

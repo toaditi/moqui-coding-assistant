@@ -80,7 +80,7 @@ and the branch-protection trade-off:
 
 ## Guardrails
 
-- The plugin hook `scripts/model_routing_guard.py` enforces model routing (watcher rule 4) on every team agent call, the watcher's and the manager's alike. Each review and each QA gate is a fresh worker; the hook blocks resuming a worker for another issue or PR.
+- The plugin hook `scripts/model_routing_guard.py` enforces model routing (watcher rule 4) on every team agent call, the watcher's and the manager's alike. Each review and each QA gate is a fresh worker; the hook blocks resuming a worker for another issue or PR. When the message names no full ref, a short `#123` is read as an issue or PR in the repo the worker was started for. It blocks the resume only when GitHub confirms that number is an issue or PR there that is not the worker's own and does not close the worker's issue. A number GitHub does not find, or a lookup that fails, never blocks it.
 - Never merge `«feature branch»` into main/release, deploy, or write to any
   external system without an explicit human ok — these are the hard stops.
 - One status label per issue at any time; the label IS the state.
