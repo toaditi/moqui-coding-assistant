@@ -245,6 +245,28 @@ def check_skills(manifest: dict, plugin_root: Path, repo_root: Path, label: str,
                 report.error(f"missing reference from {shown}: {reference} -> {target}")
 
 
+AGENT_TOOLS_SCALAR_RE = re.compile(r"^tools:[ \t]*(?![\[\s])(.+)$", re.MULTILINE)
+
+
+def check_agents(plugin_root: Path, repo_root: Path, label: str, report: Report) -> None:
+    """Antigravity reads agent `tools` as a YAML list and skips agents whose value is a string."""
+    agents_dir = plugin_root / "agents"
+    if not agents_dir.is_dir():
+        return
+    for agent_file in sorted(agents_dir.glob("*.md")):
+        text = agent_file.read_text(encoding="utf-8")
+        if not text.startswith("---"):
+            continue
+        frontmatter = text.split("---", 2)[1] if text.count("---") >= 2 else ""
+        match = AGENT_TOOLS_SCALAR_RE.search(frontmatter)
+        if match:
+            shown = agent_file.relative_to(repo_root)
+            report.error(
+                f"{shown}: 'tools' must be a YAML list such as [Read, Grep], not {match.group(1).strip()!r}; "
+                "Antigravity skips this agent"
+            )
+
+
 def check_hooks(plugin_root: Path, label: str, report: Report) -> None:
     hooks_path = plugin_root / "hooks.json"
     if not hooks_path.is_file():
@@ -283,6 +305,7 @@ def validate(root: Path) -> Report:
         check_schema(plugin_manifest, plugin_label, report)
         check_marketplace(plugin_manifest, root, plugin_label, report)
         check_skills(plugin_manifest, root, root, plugin_label, report)
+        check_agents(root, root, plugin_label, report)
         check_hooks(root, plugin_label, report)
 
     if (root / "plugin.json").is_file():

@@ -12,7 +12,7 @@ Antigravity-only manifests do not use the Claude or Codex fields `agents`, `hook
 
 There is no root `plugin.json`: `.antigravity-plugin/plugin.json` would shadow it.
 
-`assets/logo.svg` is a **placeholder** logo. Replace it with an official mark before Marketplace submission if one exists. The logo must be square, at least 128×128px, and in `.svg`, `.png`, `.jpg`, `.jpeg`, or `.webp` format.
+`assets/logo.png` is the Marketplace logo, a 512×512 PNG with about 10% transparent padding. The logo must be square, at least 128×128px, and in `.svg`, `.png`, `.jpg`, `.jpeg`, or `.webp` format.
 
 ## Keep the package self-contained
 
@@ -26,7 +26,7 @@ When copying or publishing the plugin for Google Antigravity (Antigravity IDE, A
 README.md
 skills/*/SKILL.md
 assets/*.md
-assets/logo.svg
+assets/logo.png
 agents/*.md
 docs/*.md
 scripts/*.py
@@ -48,6 +48,7 @@ It mirrors the checks `agy plugin validate` documents and does not need the `agy
 - the manifest against the Antigravity schema (allowed keys, kebab-case `name`, `logo` format, at most three `suggestedPrompts`, `author` shape);
 - the Marketplace listing fields, a square logo of at least 128px, and `README.md`;
 - that each skill folder has a `SKILL.md` whose frontmatter `name` equals the folder name;
+- that agent `tools` frontmatter is a YAML list such as `[Read, Grep]`, because Antigravity skips agents whose `tools` is a string;
 - that shared `../../` references from skills resolve; and
 - that `hooks.json` parses.
 
