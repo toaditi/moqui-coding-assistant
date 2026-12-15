@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img" aria-label="Moqui Coding Assistant">
+  <!-- Placeholder logo. Replace with an official mark before Marketplace submission if one exists. -->
+  <rect x="52" y="52" width="408" height="408" rx="88" fill="#0F172A"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M150 196 L110 256 L150 316" stroke="#38BDF8" stroke-width="26"/>
+    <path d="M362 196 L402 256 L362 316" stroke="#38BDF8" stroke-width="26"/>
+    <path d="M186 326 V186 L256 266 L326 186 V326" stroke="#F8FAFC" stroke-width="30"/>
+  </g>
+</svg>

@@ -1,13 +1,22 @@
 {
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "moqui-coding-assistant",
-  "version": "0.9.1",
+  "displayName": "Moqui Coding Assistant",
+  "version": "0.11.0",
   "description": "Reusable workflows for Moqui coding, repo and component management, deployment operations, integration patterns, XML contract checks, and focused verification while preserving local component conventions.",
+  "logo": "assets/logo.svg",
+  "suggestedPrompts": [
+    "Review this Moqui change for correctness and regressions",
+    "Add a service to this Moqui component following its local patterns",
+    "Map the components, integrations, and deployment steps in this repo"
+  ],
   "author": {
     "name": "Aditi Patel",
     "email": "aditi.patel@hotwax.co",
     "url": "https://github.com/hotwax"
   },
+  "homepage": "https://github.com/toaditi/moqui-coding-assistant",
+  "repository": "https://github.com/toaditi/moqui-coding-assistant",
   "license": "UNLICENSED",
   "keywords": [
     "moqui",
@@ -18,26 +27,5 @@
     "review",
     "services",
     "entities"
-  ],
-  "skills": "../skills/",
-  "agents": "../agents/",
-  "hooks": "../hooks.json",
-  "mcpServers": "../.mcp.json",
-  "interface": {
-    "displayName": "Moqui Coding Assistant",
-    "shortDescription": "Moqui coding, components, integrations, deployments, and review",
-    "longDescription": "Reusable workflows for Moqui coding, repository and component management, deployment operations, external integration patterns, XML contract checks, and focused verification while preserving local component conventions.",
-    "developerName": "Aditi Patel",
-    "category": "Coding",
-    "capabilities": [
-      "Interactive",
-      "Write"
-    ],
-    "defaultPrompt": [
-      "Use the Moqui Coding Assistant to review this Moqui change for correctness and regressions.",
-      "Use the Moqui Coding Assistant to update a component or service while preserving local patterns.",
-      "Use the Moqui Coding Assistant to map components, integrations, and deployment steps in this repo."
-    ],
-    "brandColor": "#0F172A"
-  }
+  ]
 }
