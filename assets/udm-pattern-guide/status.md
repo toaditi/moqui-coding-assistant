@@ -33,13 +33,32 @@ status. A history row records each change.
   updates `OrderHeader.statusId`, then writes an
   `OrderStatus` row with `statusDatetime`, `statusUserLogin` and
   `changeReason`.
-- **Allowed moves:** `moqui.basic.StatusFlowTransition` rows. The `Default`
-  flow has 216 of them. Transfer orders have their own flows, such as
-  `TO_Fulfill_Only`.
-- **Who checks a move:** the framework's `update#` entity-auto service. When
-  `statusId` changes, it looks for a `StatusFlowTransition` from the old
-  status to the new one and refuses the update when none exists. It also
-  checks `userPermissionId`.
+- **Allowed moves:** `moqui.basic.StatusFlowTransition` rows. Each row names
+  a flow in `statusFlowId`. The `Default` flow holds most moves. Transfer
+  order item moves sit in flows such as `TO_Fulfill_Only`. A service that
+  must limit a move to one flow reads the record's flow and checks the move
+  in it. `change#OrderItemStatus` does this: it reads
+  `OrderHeader.statusFlowId` and calls `validate#StatusFlowTransition`.
+- **Who checks a move:** the framework's entity-auto `update#` and `store#`
+  services, on a record that already exists. When `statusId` changes, they
+  look for a `StatusFlowTransition` from the old status to the new one and
+  refuse the change when none exists. An XML or JSON data load with default
+  options runs the same check, so a seed or upgrade row that changes a
+  record's status needs the move too. A CSV load, or a load with `raw`,
+  `use-try-insert` or `dummy-fks`, does not.
+- **Permissions:** a row with a `userPermissionId` counts only for a user who
+  holds that permission. A matching row in any flow, with no permission or
+  one the user holds, lets the move through.
+- **What the check does not see:**
+  - The flow. It finds rows by the old and new status alone, in every flow.
+    A move that one flow allows is allowed for every record, of any entity,
+    that has those statuses.
+  - A record with no status yet. Its first status is never checked. Clearing
+    the status, or setting the same one again, is not checked either.
+  - A write outside `update#` and `store#`, for example `create#`,
+    `value.update()` or `value.createOrUpdate()` in code, and
+    `<entity-update>` or `<entity-create or-update="true">` in XML actions.
+    Each writes the status unchecked.
 - **What nobody checks for you:** `conditionExpression` on a transition. The
   framework does not evaluate it, and `validate#StatusFlowTransition`
   says so too. A service that relies on a condition must test it
@@ -74,8 +93,17 @@ No new entity and no new field. The change is seed data plus one service.
    shipments are shipped. Read it from the shipment status. Do not keep a
    second copy on the order that can drift.
 4. **A status check written by hand** in a service, in place of a
-   `StatusFlowTransition` row. The framework already refuses a move that is
-   not in the flow.
+   `StatusFlowTransition` row, for a move no record may make. `update#` and
+   `store#` already refuse a move that no flow allows.
 5. **A condition trusted to the flow.** A `conditionExpression` on a
    transition is not evaluated. A design that depends on it must name the
    service that tests the condition.
+6. **A flow trusted to limit one kind of record**, such as one order type.
+   Leaving a move out of that kind's flow does not stop it while any other
+   flow allows it. A move that one kind may make and another may not needs
+   its own statuses, or a service check that names the kind or checks the
+   move in the record's own flow.
+7. **A status set outside the entity-auto services.** A service that sets
+   `statusId` with `value.update()` or `<entity-update>` skips the check.
+   Change the status through `update#` or `store#`, directly or through a
+   service that calls one, such as `change#OrderStatus`.

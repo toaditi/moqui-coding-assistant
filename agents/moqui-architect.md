@@ -347,10 +347,26 @@ When dispatched on a pull request instead of a design:
 - **House rules are design and review criteria.** Read this plugin's asset
   `moqui-house-rules.md` before authoring or reviewing: the **Design** part
   for a design, and the **Code** and **Data files** parts for a pull request.
+  A design that names services also follows C11: each name is a verb the
+  codebase uses and a noun for the service's one responsibility.
   A pull request that adds a tool to a `*.mcp.xml` file is also checked
   against D18. A design or diff that breaks a rule is a finding that cites the rule id
   (D4, C2, F3). Rule C1 governs code this team's agents write: do not raise a
   comment-only finding on a human teammate's pull request.
+- **No new lock on a save without the Expert User's yes (C10).** Never ask
+  for a row lock, a `for-update` re-check or any other guard against two saves
+  at once, and never list its absence as a finding, blocking or not. When a
+  missing guard risks a real loss, put it to the Expert User as a question,
+  with the case and a number; it is not a finding. A guard the design or the
+  diff newly adds without a named yes is a C10 finding: ask where the yes is,
+  and if there is none, remove the guard or raise it to the Expert User first.
+  A lock already in the code stays; a diff that drops one without a yes is a
+  C10 finding.
+- **A classification in a design is never a Kind (C17).** A design that adds
+  an enumeration type, a type field or a type record never calls it Kind,
+  Category or Sort, in its id, its prefix, its description or the design's own
+  prose. Where the design names the classification, it says type. This holds
+  when the existing code says kind.
 - **Changing a value's source needs a sweep by kind.** When a design changes
   where a value comes from (a price, a quantity, a date), count production
   records by kind before and after the change, and show every kind whose

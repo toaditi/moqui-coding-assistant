@@ -7,7 +7,7 @@ and several were corrections more than once.
 
 Read the part for your role before you write or review anything:
 
-- Builder: **Code** and **Data files**, and D18 before adding an MCP tool. Run the self-check at the end before the PR.
+- Builder: **Code** and **Data files**, D18 before adding an MCP tool, and D19 before adding a service beside a save. Run the self-check at the end before the PR.
 - Architect: **Design**, and use **Code** and **Data files** as review criteria.
 - QA Technician: **Test data and local servers**, and use the rest to judge a "done" claim.
 
@@ -81,17 +81,37 @@ pull request; the pitfalls file describes the one known case, a sub-call whose
 failure must not mark the caller's transaction. `transaction="ignore"` needs the
 sponsor's approval. For long work use `transaction-timeout`.
 
-**C10. Lock a real row to make writers wait.** Use
+**C10. No new lock on a save without the Expert User's yes.** Do not add a row
+lock, a `for-update` read followed by a second check, a `semaphore` on a save
+service, or any other guard against two saves at once. Do not ask for a guard
+in a review, and never count its absence as a finding. Two saves of the same
+record in the same second (a double click, a retry, two people) is not a reason
+on its own. When a guard seems needed, name the real case and its harm with a
+number: from production, or from a worked example for a new feature. Ask the
+Expert User before anyone builds it. Build it only after a yes, and name that
+yes in the pull request. Once agreed, lock a real row with
 `<entity-find-one ... for-update="true"/>` inside the service transaction.
 `semaphore="wait"` with `semaphore-parameter` does not serialize calls that
 start together. Test a lock with parallel calls, never one at a time.
+C10 is about adding a guard. A lock already in the code stays, also when the
+code around it is moved or rewritten; removing one also needs the Expert User's
+yes. A single-instance `semaphore` on a job or a long-running service (one run
+at a time) is not a save guard. Nor is a check that a record already exists
+before it is created.
 
-**C11. Use the verbs the codebase already uses.** Count them before naming a
-service: `grep -rhoE '<service verb="[a-zA-Z]+"' . | sort | uniq -c | sort -rn`.
+**C11. Name a service by a verb the codebase uses and a noun for its
+responsibility.** Count the verbs before naming a service:
+`grep -rhoE '<service verb="[a-zA-Z]+"' . | sort | uniq -c | sort -rn`.
 A service that asks another system for data is `get#`. A service that makes a
 row is `create#`. A one-time data fill is `migrate#<Noun>` in the component's
 migration services. Never invent `record#`, `pull#` or `fill#`, and say
 "update", never "patch". A job is named after its service verb.
+Before naming a service, write its one responsibility in a sentence. The noun
+comes from that sentence: the data the service returns or the record it
+changes. It never names the screen, tab, step or process that calls it. A read
+that returns NetSuite departments is `get#NetSuiteDepartments`, with parameters
+to narrow it, not `get#NetSuiteSetupReviewDepartments`: "setup review" is the
+caller's process. A design that names services follows this rule too.
 
 **C12. Log messages follow one pattern.** `[Entity] [Context] - [Action]`, for
 example `Order [ID: ${orderId}] - Validation failed for missing productId`. Every
@@ -123,6 +143,16 @@ text, defaults and drop-downs.
   not on that entity. Read the entity definition first. A contact mechanism's
   purpose lives in a separate purpose entity, read through the view for that
   domain.
+
+**C17. A classification is never a Kind.** A field, record or enumeration that
+sorts things into groups is a Type, as in the data model: `EnumerationType`,
+`PartyType`, `ProductType`, `statusTypeId`. Never call it Kind, Category or Sort.
+This holds for the id, its prefix, its description and the prose about it. When
+a name or description names the classification, the word is Type: description
+"Shipping label types", "label type" in a design, never `LABEL_KIND`, a
+`LBLK_` prefix or "label kinds". It holds when the code around it says kind: a
+new name never says kind, and an existing name is cited as it is. A record the
+data model already names, such as `ProductCategory`, keeps its name.
 
 ## Data files
 
@@ -256,6 +286,20 @@ GraphQL read that replaces it. Judge by what the tool's `<service>` or
 `<entity>` does. `effect="read"` marks most such tools, but `effect` may be left
 out. The rule is for new tools. One read surface serves every agent.
 
+**D19. The service that saves is the one that checks.** Do not design a check,
+preview or dry-run service beside a service that changes data: no `check#`
+service that returns what a save would change or why it would refuse. The
+service that makes the change validates its own input and refuses with an
+error; it is the one place that decides. A read that the page and the save both
+need is a plain `get#` that returns data and decides nothing; the caller decides
+what to refuse. Do not expose a preview of a save as its own
+REST path or MCP tool: the page or the agent reads data through `get#` or
+GraphQL, calls the save, and shows the save's error. Put `transaction="ignore"`
+only on a service that needs it, such as a save that reads a remote system
+before it writes; a read-only service never gets it. A brief that asks for a
+check service does not change this rule: design the save that checks, and say
+in the design that the brief asked for a check service and why it is left out.
+
 ## Test data and local servers
 
 **T1. Test data is captured data, not code.** A scenario is a cleansed captured
@@ -285,7 +329,10 @@ Search your own diff for each of these. One hit is a rule broken.
 | `in-map="true"`, `in-map="context"`, `out-map="context"` | C4, C6 |
 | `.remove(`, `.put(` or `<set field=` on an in-parameter | C7 |
 | `transaction=` on a service or service-call | C9 |
+| a new `for-update=` or `forUpdate(`, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request (a lock moved or rewritten from existing code is not new) | C10 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
+| a service noun that names the screen, tab, step or process that calls it, such as `Review`, `Tab`, `Page` or `Step` on a read behind a page (a record named so, like `ProductReview`, is data and fine) | C11 |
+| `Kind`, `KIND`, `Category`, `Sort`, a `K` prefix for kind, or "kind" in a new id, field or description (an existing name cited as it is is not a hit) | C17 |
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |
 | `<render-mode>`, `.css`, `.js` in a screen change | C15 |

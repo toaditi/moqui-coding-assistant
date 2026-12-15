@@ -361,6 +361,18 @@ service is **not** a plain field write. Moqui validates the change against
 `moqui.basic.StatusFlowTransition`; a transition with no matching row fails with
 `[400] Status change not allowed from <X> to <Y>`. This is enforced, not advisory.
 
+- **Where the check runs.** `update#` and `store#` run it on a record that already exists. An XML
+  or JSON data load with default options runs it too. So a seed or upgrade row that changes a
+  status needs the move.
+- **Where it does not run.** `create#`, `value.update()`, `value.createOrUpdate()`,
+  `<entity-update>` and `<entity-create or-update="true">` write the status with no check. So do a
+  CSV load and a `raw` load. Change a status through `update#` or `store#`, directly or through a
+  service that calls one.
+- **The flow is not checked.** The lookup matches `statusId` and `toStatusId` alone, in every
+  `statusFlowId`. A row seeded under one flow allows that move for every record with those
+  statuses. A move one order type may make and another may not needs a check in the service.
+  The full rules are in `udm-pattern-guide/status.md`.
+- **The first status is not checked.** A record with no old `statusId` takes any status.
 - **Fix:** when you add a new status transition (a new `complete`/`receive`/etc. action),
   you must **both** (1) seed the `StatusFlowTransition` row and (2) actually load that seed
   into every DB that runs the code. The code change alone is insufficient.
