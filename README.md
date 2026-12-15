@@ -89,3 +89,7 @@ green test suite that was lying).
 
 Position statement: [what this is and what it builds on](docs/agent-team-position.md) ·
 Verified sources: [prior-art-agent-teams.md](docs/prior-art-agent-teams.md)
+
+## License
+
+Licensed under the [Apache License, Version 2.0](LICENSE).
