@@ -8,13 +8,14 @@ unverified green.
 ## Antigravity plugin
 
 The Antigravity package is declared in `.antigravity-plugin/plugin.json` and `.agents/plugin.json`.
-Keep the repository layout intact when using it. Check the package with:
+Keep the repository layout intact when using it. Check the package, including
+Marketplace readiness, with:
 
 ```bash
-python3 scripts/validate_antigravity_plugin.py
+python3 scripts/validate_antigravity_plugin.py --strict
 ```
 
-See [Antigravity plugin layout and validation](docs/antigravity-plugin.md) for details.
+See [Antigravity plugin layout, validation, and publishing](docs/antigravity-plugin.md) for details.
 
 ## Codex plugin
 
