@@ -17,7 +17,7 @@
   },
   "homepage": "https://github.com/toaditi/moqui-coding-assistant",
   "repository": "https://github.com/toaditi/moqui-coding-assistant",
-  "license": "UNLICENSED",
+  "license": "Apache-2.0",
   "keywords": [
     "moqui",
     "coding",
