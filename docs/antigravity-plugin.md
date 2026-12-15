@@ -60,7 +60,7 @@ With the `agy` CLI installed, confirm with the official validator:
 agy plugin validate --strict .
 ```
 
-Because this repository also ships Claude and Codex packages, `agy` may warn about files Antigravity ignores, such as `.mcp.json`. The Antigravity docs treat these as expected in multi-tool repositories. Resolve every other warning.
+Because this repository also ships Claude and Codex packages, `agy` warns about two files Antigravity ignores: `.mcp.json` and `hooks/hooks.json`. Both belong to the Claude Code package. The Antigravity docs treat these as expected in multi-tool repositories. Resolve every other warning.
 
 ## Publish to the Antigravity Marketplace
 
