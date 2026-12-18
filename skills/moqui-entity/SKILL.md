@@ -19,6 +19,7 @@ description: Author or edit Moqui entities and view-entities while preserving lo
 4. Keep structural changes narrow:
    - prefer extending an existing entity file when it already owns the same area
    - add indexes, relationships, and audit or encryption flags only where the requirement justifies them
+   - add no entity that records who updated a field, when or why, when that field has `enable-audit-log`: its `EntityAuditLog` rows already hold it (house rule D1)
 5. Run:
    - `python3 ../../scripts/moqui_quality_audit.py audit --root "<repo-root>" --paths "<entity-file>"`
 6. Verify the smallest compile or runtime path that exercises the changed entity contract.
