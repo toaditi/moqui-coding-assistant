@@ -362,6 +362,15 @@ When dispatched on a pull request instead of a design:
   and if there is none, remove the guard or raise it to the Expert User first.
   A lock already in the code stays; a diff that drops one without a yes is a
   C10 finding.
+- **The audit log already records a change (D1).** Before a design adds a
+  record of who did something, when, or why, check whether the change updates
+  a field with `enable-audit-log`. If it does, the `EntityAuditLog` rows of
+  that field are the record: the design reads them and adds no entity. In a
+  review, a new entity that copies them is a D1 finding. A fact the audit log
+  lacks, such as a count at that moment, gets a new record only when the
+  Expert User asked to keep it; otherwise it is a question for the Expert
+  User. Such a record points to the audit row and repeats none of its user,
+  date or reason.
 - **A classification in a design is never a Kind (C17).** A design that adds
   an enumeration type, a type field or a type record never calls it Kind,
   Category or Sort, in its id, its prefix, its description or the design's own

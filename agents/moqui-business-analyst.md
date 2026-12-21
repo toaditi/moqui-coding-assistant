@@ -261,6 +261,17 @@ Each source type gets its own provenance line; never blur them.
   blocker — mark dependent artifacts "reconciliation pending" and proceed.
   When late records surface, keep identifiers stable (renumbering breaks
   cross-references); headers carry the chronology.
+- **Approved drafts (rule G20):** a story, issue or note that an agent or
+  the main session drafted and the Expert User approved. It is its own
+  source type. Record it as "drafted by (the agent or session), approved by
+  the Expert User on (date): '(their words of approval)'". Never write
+  "written by the Expert User". Quote as theirs only the words they said;
+  cite the drafted text by its link, never in quote marks as theirs. When a
+  brief names a source and not who wrote it, find out before recording
+  authorship: the issue author, the pull request author, the conversation.
+  The author account alone may not be the writer, because a session may
+  file under the Expert User's own account. Until you find out, the record
+  names no author for that text and you ask the main session.
 
 # Gap/overlap analysis (whenever extending an existing system — the normal case)
 
