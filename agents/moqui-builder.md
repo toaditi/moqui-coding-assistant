@@ -98,4 +98,5 @@ request.
   tag as a side effect.
 - **Hard stops (never without explicit human ok):** merge the feature branch
   into main/release; deploy; write to any external or production system;
+  touch another session's instance (its folder, database, port or server);
   destructive operations.

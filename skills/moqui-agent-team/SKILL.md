@@ -26,32 +26,51 @@ gh label create "status:blocked" --repo "<issue-repo>" --color D93F0B --descript
 ## Procedure
 
 1. **Collect the four config values** (ask the user; write them into the
-   project's `PROJECT.md` or CLAUDE.md so every future session sees them):
+   project's `PROJECT.md` or CLAUDE.md so every future session sees them; steps
+   2 and 3 add two more entries there):
    - `«issue repo»` — where the pool's issues live
    - `«org»` — the GitHub org (or user) the watcher polls
    - `«owner»` — the pool owner login; issues assigned to it are the pool's
      work queue
    - `«feature branch»` — the integration branch agent PRs merge into
      (never main/release)
-2. **Create the three labels** in `«issue repo»` (Quick start above).
-3. **Check issue types.** The routing uses native issue types
+2. **Give the pool its own test instance.** QA gates stop the server on their
+   port, move their folder to the merged tip and write test data. So the pool
+   gets a folder, a database and a port that only the pool uses. Never a
+   folder, database or port that another session uses: two servers from one
+   folder share their files (house rule T3), and a gate would stop or rewrite
+   the other session's server and data. Propose the values yourself, for
+   example `<project folder>-pool`, `<database>_pool` and the next free port,
+   and record them as `«pool instance»`. The user may change them; do not
+   wait on them. Then create it: a git worktree of each repository the
+   project checks out, detached at the tip of `«feature branch»` (git will
+   not check out one branch in two worktrees), the database, the runtime
+   configuration that points the server at that database and port, and the
+   project's data load. Check it starts on its port.
+3. **Record the standing rulings** as `«standing rulings»` in the same file,
+   once. At least: "QA gates run live checks on the pool instance, and may
+   stop, restart, reload and switch it as often as they need." Add any ruling
+   the user gives for routine pool work. The watcher reads them every poll
+   and never asks them again.
+4. **Create the three labels** in `«issue repo»` (Quick start above).
+5. **Check issue types.** The routing uses native issue types
    (Requirements / Design / Build / Defect / Verify). These are an
    organization-wide GitHub setting. If they don't exist, tell the user how to
    add them (org Settings → Planning → Issue types) — and note the fallback:
    no type = treated as Build.
-4. **Verify access.** Confirm `gh auth status` works, the authenticated
+6. **Verify access.** Confirm `gh auth status` works, the authenticated
    account can label issues in `«issue repo»`, and `«owner»` exists.
-5. **Dry-run the watcher search** and show the user the result:
+7. **Dry-run the watcher search** and show the user the result:
    `gh search issues --owner="«org»" --assignee="«owner»" --state=open --label=status:ready`
    An empty list is a correct result on a fresh board.
-6. **Start the watcher** when the user says go: a persistent session on a
+8. **Start the watcher** when the user says go: a persistent session on a
    cheap model running the full operating prompt at
    `../../assets/moqui-pool-watcher-prompt.md` — it polls every ~4–5 minutes,
    routes each hit by issue type to the matching agent of this plugin,
    handles the PR-state sub-cases (review / fix-cycle / merge-step / QA
    gate), enforces the WIP limit (≤ 3 claimed at once), and does no issue
    work itself.
-7. **File the first issue** with the user: title, type, assign to `«owner»`,
+9. **File the first issue** with the user: title, type, assign to `«owner»`,
    add `status:ready`. A Build or Defect issue also names its Agent User
    Manual page, or carries the note `Agent User Manual: no claim altered`. Watch the pool claim it.
 
@@ -81,8 +100,15 @@ and the branch-protection trade-off:
 ## Guardrails
 
 - The plugin hook `scripts/model_routing_guard.py` enforces model routing (watcher rule 4) on every team agent call, the watcher's and the manager's alike. Each review and each QA gate is a fresh worker; the hook blocks resuming a worker for another issue or PR. When the message names no full ref, a short `#123` is read as an issue or PR in the repo the worker was started for. It blocks the resume only when GitHub confirms that number is an issue or PR there that is not the worker's own and does not close the worker's issue. A number GitHub does not find, or a lookup that fails, never blocks it.
-- Never merge `«feature branch»` into main/release, deploy, or write to any
-  external system without an explicit human ok — these are the hard stops.
+- Never merge `«feature branch»` into main/release, deploy, write to any
+  external system, touch another session's instance, or run a destructive
+  operation outside `«pool instance»` without an explicit human ok. These are
+  the hard stops.
+- Routine pool work never waits on the human: suites, live checks, restarts,
+  data loads and branch switches on `«pool instance»`, and anything a standing ruling covers. Ask only
+  for a hard stop, in one message for all waiting issues, and not again while
+  it is open (orchestration
+  asset, "Asking the human").
 - One status label per issue at any time; the label IS the state.
 - Do not invent extra labels for facts GitHub already stores natively (type,
   priority, dependencies, PR state) — see the asset's state model.

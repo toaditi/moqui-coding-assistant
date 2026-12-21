@@ -7,7 +7,7 @@ Project-agnostic coordination model for autonomous build work by AI agents.
 Everything the system needs is either a native GitHub construct or, where none
 exists, the smallest possible label.
 
-Instantiate per project by declaring four values (in the project's own
+Instantiate per project by declaring these values (in the project's own
 `PROJECT.md` or CLAUDE.md):
 
 | Config | Meaning |
@@ -16,6 +16,8 @@ Instantiate per project by declaring four values (in the project's own
 | `«org»` | the GitHub org (or user) the watcher polls |
 | `«owner»` | the pool owner: the one GitHub login whose assigned issues the pool executes (a machine user, or a designated member) |
 | `«feature branch»` | the integration branch agent PRs merge into — never main/release |
+| `«pool instance»` | the pool's own test instance: a folder, a database and a port that only the pool uses. QA gates run suites and live checks there |
+| `«standing rulings»` | the human's rulings for routine pool work, recorded once at setup and added to later |
 
 **Two distinct identities — do not conflate them:**
 - **Reporter/author** — whoever's session files the issue: whichever GitHub
@@ -230,11 +232,25 @@ Three rules carry the gate's manual check through the board:
 - Serialized mutation (merge-lock); one runtime for suite runs; fan-out is
   non-mutating.
 - **Hard stops (never without explicit human ok):** merging `«feature branch»`
-  into main/release; deploying; writing to any external system; destructive
-  operations. A PR based on `main`/`master`/`release-*` is refused at three
+  into main/release; deploying; writing to any external system; touching
+  another session's instance (its folder, database, port or server);
+  destructive operations outside `«pool instance»`. Wiping, reloading or
+  switching the pool instance itself is routine pool work. Git data that the
+  pool's worktrees share with other checkouts (objects, remote-tracking refs)
+  is not another session's instance: a `git fetch` is routine. A PR based on `main`/`master`/`release-*` is refused at three
   independent layers: a builder won't open one without asking, the architect
   auto-`CHANGES-REQUESTS` it, and the merge-step builder verifies the base
   before merging.
+- **Asking the human.** Routine pool work never waits on the human: suites,
+  live checks, restarts, data loads and branch switches on `«pool instance»`,
+  and anything `«standing rulings»` covers. A ruling the manager session
+  passes on, with the human's exact words quoted, is the human's answer for
+  routine pool work. The manager records it in `«standing rulings»`, and no
+  session asks it again.
+  Only a hard stop needs the human's own answer, given to the session that
+  asks. When the pool must ask, it asks once: one message that covers every
+  waiting issue, and no new message while that question is open. The rest of
+  the board keeps moving.
 - **Honesty:** any role's "done" is a lead, not proof — the next gate down
   confirms before advancing.
 - **Requirements STOP tripwire:** a new requirement surfacing *mid-build* — a

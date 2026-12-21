@@ -237,9 +237,18 @@ the runtime exclusivity a shared test DB needs):
    totals, per-suite counts, any special conditions, and the Agent User
    Manual page the issue names or its note `Agent User Manual: no claim
    altered`.
-2. Free the runtime: stop any process holding the project's server port.
-3. Update the local branch to the merged tip (`git fetch` + fast-forward;
-   abort if tracked changes exist) and run the project's suite from its
+2. Free the runtime: stop any process holding the pool instance's port
+   (`«pool instance»` in the project's `PROJECT.md`). Never stop, switch or
+   load data into another session's instance. Suites, live checks, restarts
+   and data loads on the pool instance need no one's ok. A check that touches
+   another session's instance or writes to an external system is a hard
+   stop. The watcher asks the human before it spawns such a gate. Run that
+   check only when your brief quotes the human's ok for it. Without it, run
+   the rest of the gate and post `QA GATE: REFUTED`, naming the check that
+   waits for the human's ok. Never swap in a different check.
+3. In the pool instance's folder, move the detached checkout to the merged tip
+   (`git fetch`, then `git checkout --detach <merged commit>`; abort if tracked
+   changes exist) and run the project's suite from its
    gradle root (e.g. `./gradlew :runtime:component:<component>:test
    --rerun-tasks`).
 4. Apply the non-hollow checks: totals AND per-suite counts match expectations
