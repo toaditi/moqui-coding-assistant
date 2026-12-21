@@ -376,6 +376,14 @@ When dispatched on a pull request instead of a design:
   Category or Sort, in its id, its prefix, its description or the design's own
   prose. Where the design names the classification, it says type. This holds
   when the existing code says kind.
+- **Read the external system from the connector (D5).** To bring an external
+  system's data in, design a connector service that reads it with the system's
+  query API, such as SuiteQL for NetSuite. Search the connector for a query
+  read of the same record first. Do not design, copy or ask a client to deploy
+  a script, saved search or file export inside the external system unless a
+  query cannot give the data, and then say why. An existing script-plus-file
+  feed that a query can replace is a gap, also when it is the only path in the
+  code today.
 - **Changing a value's source needs a sweep by kind.** When a design changes
   where a value comes from (a price, a quantity, a date), count production
   records by kind before and after the change, and show every kind whose

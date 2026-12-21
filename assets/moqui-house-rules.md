@@ -219,10 +219,19 @@ external system works lives in that system's connector, shaped for its
 workflows. No external system's id as a field on a core entity. A client
 component holds data: mapping rows, ids, schedules.
 
-**D5. Keep logic in the external system to a minimum.** A script that runs
-inside the external system sends its own record in its own terms, and the
+**D5. Keep logic in the external system to a minimum.** When a script runs
+inside the external system, it sends its own record in its own terms, and the
 connector maps it. An endpoint script takes what the application decided and
 makes the record. It never reads state and decides.
+
+To bring the external system's data into the application, a connector service
+reads it with the system's query API, such as a SuiteQL query for NetSuite.
+Before a design adds a script, a saved search or a file export inside the
+external system, search the connector for a query read of the same record, and
+check whether a query can give the data. Propose the script only when a query
+cannot, and say why. "Not checked" is not a reason. An existing feed where a
+script writes a file that the application imports is a gap to remove when a
+query can replace it. It is not the pattern for the next client.
 
 **D6. Select by a business date, never by the audit stamp.** Window and filter
 on a status date, a shipped date or an entry date. `lastUpdatedTxStamp` moves on
@@ -343,6 +352,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `in-map="true"`, `in-map="context"`, `out-map="context"` | C4, C6 |
 | `.remove(`, `.put(` or `<set field=` on an in-parameter | C7 |
 | `transaction=` on a service or service-call | C9 |
+| a new script, saved search or file export inside the external system, or a new import of its file, for data the connector could read with a query, with no reason a query cannot | D5 |
 | a new `for-update=` or `forUpdate(`, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request (a lock moved or rewritten from existing code is not new) | C10 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
 | a service noun that names the screen, tab, step or process that calls it, such as `Review`, `Tab`, `Page` or `Step` on a read behind a page (a record named so, like `ProductReview`, is data and fine) | C11 |
