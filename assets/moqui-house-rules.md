@@ -189,6 +189,20 @@ one under another name.
 services and jobs that touch the same facts, and the open pull requests for the
 same need. Say for each why it is reused or not. A second record of a fact that
 is already stored is a defect. Never wrap a service that already does the step.
+The audit log is a stored fact. Before adding a record of who did a change,
+when, or why, list the fields the change writes and check each for
+`enable-audit-log`. An update that changes such a field from one value to
+another writes a `moqui.entity.EntityAuditLog` row with the user
+(`changedByUserId`), the time (`changedDate`), the old and new value, and the
+reason (`changeReason`) when the caller sets `<field>_changeReason` in the
+context. A create writes a row only when the flag is `true`, not `update`; a
+delete writes none. Where the change is such an update, read those rows,
+through GraphQL or a view; do not copy them into a new entity. A
+fact the audit log does not hold, such as a count at that moment, does not by
+itself earn a new entity: ask the Expert User whether it must be kept, unless
+the requirements record already holds the answer. An entity that keeps such a
+fact points to its audit row by `auditHistorySeqId` and repeats none of its
+user, date or reason.
 
 **D2. A change to an entity goes in the component that defines it.** An index,
 a field or a fix on a shared entity is a change to the shared component, on the
@@ -205,10 +219,19 @@ external system works lives in that system's connector, shaped for its
 workflows. No external system's id as a field on a core entity. A client
 component holds data: mapping rows, ids, schedules.
 
-**D5. Keep logic in the external system to a minimum.** A script that runs
-inside the external system sends its own record in its own terms, and the
+**D5. Keep logic in the external system to a minimum.** When a script runs
+inside the external system, it sends its own record in its own terms, and the
 connector maps it. An endpoint script takes what the application decided and
 makes the record. It never reads state and decides.
+
+To bring the external system's data into the application, a connector service
+reads it with the system's query API, such as a SuiteQL query for NetSuite.
+Before a design adds a script, a saved search or a file export inside the
+external system, search the connector for a query read of the same record, and
+check whether a query can give the data. Propose the script only when a query
+cannot, and say why. "Not checked" is not a reason. An existing feed where a
+script writes a file that the application imports is a gap to remove when a
+query can replace it. It is not the pattern for the next client.
 
 **D6. Select by a business date, never by the audit stamp.** Window and filter
 on a status date, a shipped date or an entry date. `lastUpdatedTxStamp` moves on
@@ -329,6 +352,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `in-map="true"`, `in-map="context"`, `out-map="context"` | C4, C6 |
 | `.remove(`, `.put(` or `<set field=` on an in-parameter | C7 |
 | `transaction=` on a service or service-call | C9 |
+| a new script, saved search or file export inside the external system, or a new import of its file, for data the connector could read with a query, with no reason a query cannot | D5 |
 | a new `for-update=` or `forUpdate(`, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request (a lock moved or rewritten from existing code is not new) | C10 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
 | a service noun that names the screen, tab, step or process that calls it, such as `Review`, `Tab`, `Page` or `Step` on a read behind a page (a record named so, like `ProductReview`, is data and fine) | C11 |
@@ -342,3 +366,4 @@ Search your own diff for each of these. One hit is a rule broken.
 | anything under `upgrade/` or a `ServiceJob` row, with no `UpgradeSteps.md` | F3 |
 | `paused="N"` on a new job | F4 |
 | a new `<tool` in a `*.mcp.xml` file (then check it against D18) | D18 |
+| a new entity or field that holds who changed something, when, or why (`...ByUserId`, `...Date`, `changeReason`), where the change updates a field with `enable-audit-log` | D1 |

@@ -2,7 +2,8 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "moqui-coding-assistant",
   "displayName": "Moqui Coding Assistant",
-  "version": "0.24.2",
+  "version": "0.24.4",
+
   "description": "Reusable workflows for Moqui coding, repo and component management, deployment operations, integration patterns, XML contract checks, and focused verification while preserving local component conventions.",
   "suggestedPrompts": [
     "Review this Moqui change for correctness and regressions",

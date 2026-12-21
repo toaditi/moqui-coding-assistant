@@ -26,6 +26,11 @@ description: Design, update, and review Moqui external integrations while preser
 - Do not introduce a new integration pattern if the component already has a stable one.
 - Do not hardcode credentials or remote URLs into logic when the repo uses `SystemMessageRemote` or equivalent configuration storage.
 - Do not widen public access without explicitly calling it out.
+- Read an external system's data with its query API from a connector service,
+  such as SuiteQL for NetSuite. Add a script, saved search or file export inside
+  the external system only when a query cannot give the data, and say why. A
+  script-plus-file feed that a query can replace is a gap, not a pattern to copy
+  (house rule D5, `../../assets/moqui-house-rules.md`).
 
 ## References
 
