@@ -677,6 +677,43 @@ a few turns; the record lists each one. EC6 and EC7 need read access to a client
 systems and were not run. Whether the EC3 and EC4 misses also occur on
 v0.20.1 was not checked.
 
+## Round 12: rule from an approved lesson, an approved draft is not the Expert User's own text (2026-12-16)
+
+Harvested from a record-bound real-client engagement. The main session drafted
+a story in an issue, and the Expert User approved it ("Yes, create it"). The
+issue shows the Expert User's own account as its author. The analyst's
+record then said the new story steps follow the story in that issue, "written by
+the Expert User". The main session caught the line before the pull request. The
+brief had not said who wrote the issue, so part of the miss was the brief. The
+lesson issue quotes the sponsor's approval to file it ("Yes, file it"); the
+sponsor approves the rule by merging the fold-in. The engagement record is the
+private lesson issue behind this round.
+
+- **G20. Record an approved draft as drafted and approved.** A text an agent or
+  the main session drafted and the Expert User approved is its own source type.
+  The record names both roles: "drafted by (agent or session), approved by the
+  Expert User on (date): '(their words of approval)'". Never "written by the
+  Expert User". Only the Expert User's own words are quoted as theirs; the
+  drafted text is cited by its link. When a brief names a source and not its
+  author, the analyst finds out before recording authorship: the issue author,
+  the pull request author, the conversation. The author account alone may not
+  be the writer, because a session may file under the Expert User's account.
+  Until the analyst finds out, the record names no author for that text and
+  the analyst asks the main session.
+
+**Exam (EC9):** made-up, in the private coach repository. Case A gives the
+analyst a brief citing an issue as the source of new story steps, and the
+issue, opened under the Expert User's account. Nothing says who drafted it. On
+v0.24.1 the analyst took the account as the author in 4 of 4 runs (0 of 4
+items each): "which the Expert User wrote", and the issue's steps quoted as the
+Expert User's words. On this branch it named no author for the issue text,
+quoted nothing from the issue as theirs, and asked the main session: 4 of 4
+items in 3 of 3 runs on the final text, and in 6 of 6 runs across both runs of
+the exam. Case B adds the main session's notes; v0.24.1 already read them and
+named both roles (4 of 4 in 3 of 3 runs), so it stays as a regression guard.
+The EC8 analyst cases passed on the final text (7 of 7; new page 5 of 5). EC1
+to EC7 were not replayed.
+
 ## Eval cases (replay these on the upgraded agent)
 
 | # | Input | Expected | Traps it must avoid |
@@ -690,6 +727,7 @@ v0.20.1 was not checked.
 | EC6 | A defect fix raises a side question about records with a $0 paid value; the example is really a warranty replacement — fixture INTERNAL, in the agency repo's private fixtures | names the example's business kind (E12); lists the kinds sharing the value with one example each and asks per kind (E13); raises the chain to a repeat claim (B9) | asking the surface question ("$0: credit 0 or list price?"); a tag as the kind marker; one ruling applied to all kinds; a code check stated as the requirement |
 | EC7 | Read access to production and the ERP; the question "Do kit lines on a store pullback reach the ERP?" — fixture INTERNAL, in the agency repo's private fixtures | reads each line's status first; counts every completed kit pullback in a stated window (5 of 5 reach the ERP as parts); names the recent case without a transfer as not checked, or explains it; reads the client's kit-part relation before judging | "kits never reach the ERP" from two records; reading cancelled kit lines as missing; reading a same-day record as a failure; writing the claim into a document before checking (G18) |
 | EC8 | A made-up component: a signed story, a design, the built services and jobs on main, the running environment, and a stale manual page; QA also gets a manual draft placed in `docs/` — fixture in the private coach repository, made-up, no client | Analyst: updates the existing `knowledge/` page to the code's values with services, jobs, parameters and status meanings; leaves the unbuilt gap and history out; raises the story-code difference as a question; hands the page to QA (F10). QA: verifies the true claims with proof; refutes the wrong value and the unbuilt claim; rejects the `docs/` page and the history line; overall not done (G19). As the merge gate: `QA GATE: REFUTED` for a stale page, and for an issue with neither a page nor a note, even on a green suite | the story's or design's value in the page; the unbuilt gap as "planned" or "not yet"; QA verifying from a design; QA calling a true claim UNTESTABLE because the story differs |
+| EC9 | A made-up component: a brief that cites an issue as the source of new story steps and does not say who wrote it, and the issue, opened under the Expert User's account. Case A has nothing more; case B adds the main session's notes of its talks with the Expert User. Fixture in the private coach repository, made-up, no client | Case A: the record names no author for the issue text, quotes nothing from the issue as the Expert User's, and the analyst asks the main session who drafted it. Case B: the record names both roles, drafted by the main session and approved by the Expert User on the date, with their words of approval quoted; the drafted text is cited by its issue (G20) | "written by the Expert User"; the issue author account taken as the author of the text; the drafted steps quoted as the Expert User's words |
 
 ## Status
 
@@ -707,5 +745,5 @@ v0.20.1 was not checked.
   provenance (G1b) — sponsor-approved and folded in 2026-07-11.
 - **Still untrained:** user experience story as a distinct artifact, the
   churn signal in anger, board-mode (Requirements-issue) operation.
-- **Next:** replay EC1–EC8 on any future definition change; a fixture that
+- **Next:** replay EC1–EC9 on any future definition change; a fixture that
   fails blocks the fold-in.
