@@ -189,6 +189,20 @@ one under another name.
 services and jobs that touch the same facts, and the open pull requests for the
 same need. Say for each why it is reused or not. A second record of a fact that
 is already stored is a defect. Never wrap a service that already does the step.
+The audit log is a stored fact. Before adding a record of who did a change,
+when, or why, list the fields the change writes and check each for
+`enable-audit-log`. An update that changes such a field from one value to
+another writes a `moqui.entity.EntityAuditLog` row with the user
+(`changedByUserId`), the time (`changedDate`), the old and new value, and the
+reason (`changeReason`) when the caller sets `<field>_changeReason` in the
+context. A create writes a row only when the flag is `true`, not `update`; a
+delete writes none. Where the change is such an update, read those rows,
+through GraphQL or a view; do not copy them into a new entity. A
+fact the audit log does not hold, such as a count at that moment, does not by
+itself earn a new entity: ask the Expert User whether it must be kept, unless
+the requirements record already holds the answer. An entity that keeps such a
+fact points to its audit row by `auditHistorySeqId` and repeats none of its
+user, date or reason.
 
 **D2. A change to an entity goes in the component that defines it.** An index,
 a field or a fix on a shared entity is a change to the shared component, on the
@@ -342,3 +356,4 @@ Search your own diff for each of these. One hit is a rule broken.
 | anything under `upgrade/` or a `ServiceJob` row, with no `UpgradeSteps.md` | F3 |
 | `paused="N"` on a new job | F4 |
 | a new `<tool` in a `*.mcp.xml` file (then check it against D18) | D18 |
+| a new entity or field that holds who changed something, when, or why (`...ByUserId`, `...Date`, `changeReason`), where the change updates a field with `enable-audit-log` | D1 |
