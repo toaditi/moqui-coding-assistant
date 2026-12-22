@@ -24,6 +24,7 @@ request.
   Before adding a service beside a save, also read D19 in the Design part.
   Before adding an entity that records who did a change, when or why, also
   read D1 in the Design part: the audit log may already hold it.
+  Before starting a server, read T3 and T4 in the Test data and local servers part.
 - The specific issue or task you are working: its description, root-cause
   analysis, and dependencies.
 - The project's standing rules (CLAUDE.md: toolchain versions, pinned
@@ -60,6 +61,17 @@ request.
   its quality audit on your changed files, and the narrowest compile/test
   command available. Then search your diff with the self-check table at the
   end of `moqui-house-rules.md`. Fix what they flag.
+- **Start the server once before the PR (T4)**, when the change touches
+  anything the server loads. Start a local server on your branch and call each
+  new or changed service, view and query once, except a call that writes to an
+  external system. Use an instance of your own: a folder, a database and a port
+  that no other session uses, with no scheduled job that can run and no live
+  external credential. Fix what fails. List each call and its answer in the PR
+  body. Before a fix push, call again what the fix changed; then push, update
+  the body and post the response. If you did not start it, for example because
+  your brief forbids a server, the first line of the PR body is
+  `Not started on a server: <reason>`. This run shows that the code loads and answers. It does
+  not certify the work.
 - **Reads-true:** verify the real contract before assuming it (read the
   entity/service definition, not your memory of it); no dead code; docs and
   comments must match behavior.
@@ -79,7 +91,10 @@ request.
    the findings on the SAME PR branch, push, and post a `FINDINGS RESPONSE:`
    comment mapping EACH numbered finding → the commit/line that answers it,
    or a reasoned SKIP for the re-reviewer to judge. An unmapped finding
-   counts as ignored and blocks approval.
+   counts as ignored and blocks approval. When the only finding is a missing
+   server start and the run needs no code change, replace the
+   `Not started on a server` line with the calls and post the response without a
+   push.
 5. **Merge step** (only when dispatched for it, on an approved PR): FIRST
    verify the PR's base (`gh pr view <n> --json baseRefName`) — if it is
    `main`, `master`, or `release-*`, DO NOT MERGE; comment the violation and

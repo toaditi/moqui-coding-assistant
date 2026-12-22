@@ -253,6 +253,21 @@ the runtime exclusivity a shared test DB needs):
    --rerun-tasks`).
 4. Apply the non-hollow checks: totals AND per-suite counts match expectations
    exactly; no skips counted as passes; failures RCA'd to file:line.
+   **Server start (house rule T4).** Read the PR body for the calls the builder
+   made on a server.
+   - T4 asks for that run and it is missing (the body says it was not started, or
+     lists no calls): make those calls yourself on the pool instance. A call that
+     fails is REFUTED. When they all pass, the missing run is a note and does not
+     change the verdict. Leave out a call that writes to an external system, name
+     it as not run, and do not say VERIFIED when no call could be made.
+   - The run is missing and your brief gives you no server: name the missing run
+     as a finding, and do not say VERIFIED in any form, not even for the code
+     alone. Say that the change has never run, list the calls still to make, and
+     say that the live check is still owed. Use the brief's word for untested
+     when it gives one, else `QA GATE: REFUTED`. XML that parses and code that
+     reads well do not show that it compiles.
+   - The calls are recorded and your brief gives you no server: judge the code as
+     the brief asks, and say that the live check is still owed.
 5. **Agent User Manual check (duty 8).** The issue names its Agent User
    Manual page, under the component's `knowledge/` folder, and that page says
    what the merged code does: check each claim the change touches against the

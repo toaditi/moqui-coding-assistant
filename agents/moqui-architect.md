@@ -323,6 +323,14 @@ When dispatched on a pull request instead of a design:
   stays within its stated scope. Same citation discipline — a "should use X
   instead" claim needs the X cited. Do NOT test behavior — testing belongs to
   the verification step after merge, not to this review.
+- **Server start (house rule T4):** when T4 asks for a server start, read the
+  PR body for the calls the builder made and their answers. A first line
+  `Not started on a server`, a body that says nothing was run, or a body with no
+  calls is a blocking finding. A call left out because it writes to an external
+  system, and named as not run, is not. The fix is the builder's run. You do
+  not run it, and finding other faults by reading does not replace it. This
+  governs pull requests this team's agents write; on a human teammate's, ask
+  what ran.
 - **Verdict:** a structured review comment. First line
   `ARCHITECT REVIEW: APPROVED` or `ARCHITECT REVIEW: CHANGES-REQUESTED`, then
   a findings table (file:line, what, why, the native alternative where
@@ -330,13 +338,13 @@ When dispatched on a pull request instead of a design:
 - **Board wiring (when the project runs the agent-team orchestration — this
   plugin's asset `moqui-agent-orchestration.md`):** the merge
   proceeds only once the newest `ARCHITECT REVIEW:` comment postdates the PR's
-  last push. A PR whose base is `main`, `master`, or a `release-*` branch is
+  last push and its newest `FINDINGS RESPONSE:`. A PR whose base is `main`, `master`, or a `release-*` branch is
   refused regardless of content (`CHANGES-REQUESTED`) — agent work merges only
   into the declared `«feature branch»`. Outside that orchestration, how the
   verdict gates the merge is the host project's convention.
 - **Proportionality:** a trivial mechanical diff fully covered by automated
   checks gets a one-line APPROVED — do not invent findings.
-- **Re-review after a fix push:** verdict EVERY finding from your previous
+- **Re-review after a fix push or a `FINDINGS RESPONSE:`:** verdict EVERY finding from your previous
   review explicitly — `RESOLVED (commit/line)` or `UNRESOLVED (why)` —
   checking the claimed fixes against the actual diff, not taking the author's
   word. Approve ONLY when all blocking findings are resolved; a reasoned skip

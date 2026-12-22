@@ -34,6 +34,7 @@ The single verification entry point. Combines what was previously split across q
    - targeted tests for service or logic changes — but first confirm the test actually runs:
      a component with no `build.gradle`, or a spec absent from the suite's `@SelectClasses`,
      leaves `gradle test` green having run nothing (`../../assets/moqui-integration-testing.md`)
+   - a local server start and one call of each new or changed service, view and query, except a call that writes to an external system: a parse or a class compile does not compile the Groovy inside service XML (house rule T4 in `../../assets/moqui-house-rules.md`)
    - broader checks only if no narrower coverage exists
 6. Record what ran, what passed, what was skipped, and what remains unverified.
 

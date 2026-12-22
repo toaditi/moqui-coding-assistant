@@ -65,16 +65,23 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
      - no type → spawn the builder, note the missing type in your narration
    - **`status:claimed` with an open PR** (`gh pr list --search "issue-<n>" --state open`, or the
      issue's linked PR) — TWO sub-cases, decided by comparing the newest `ARCHITECT REVIEW:` PR
-     comment against the PR's last push timestamp:
-     (a) no review newer than the last push → spawn the architect for **PR review** (verdict =
-     structured PR comment; APPROVED means the merge step below may proceed). Spawn at most ONE
-     reviewer per push.
-     (b) newest review is `CHANGES-REQUESTED` and no push is newer than it → spawn the builder as a
-     **FIX-CYCLE dispatch**: address every finding on the SAME PR branch, push, post a
-     `FINDINGS RESPONSE:` comment mapping finding→commit (or a reasoned SKIP). The new push triggers
-     re-review via (a). Spawn at most ONE fixer per review.
+     comment against the PR's last push timestamp and its newest `FINDINGS RESPONSE:` comment (a
+     builder posts one without a push when a finding needs no code change):
+     (a) no review newer than both → spawn the architect for **PR review** (verdict =
+     structured PR comment; APPROVED means the merge step below may proceed). Spawn at
+     most ONE reviewer for the same newest push or response, and none while a reviewer or a builder
+     of this PR is still running: the builder posts its response after its push.
+     (b) newest review is `CHANGES-REQUESTED` and no push or response is newer than it → spawn the
+     builder as a **FIX-CYCLE dispatch**: address every finding on the SAME PR branch, push, post a
+     `FINDINGS RESPONSE:` comment mapping finding→commit (or a reasoned SKIP). The push or the
+     response triggers re-review via (a). Spawn at most ONE fixer per review, and none while a
+     builder of this PR is still running. If the two newest reviews both block on the same finding,
+     a missing server start included, spawn nothing for this PR and report it in your narration. Go
+     on when a comment on the PR starting `MANAGER RULING:`, newer than both reviews, settles the
+     finding or names the server to use.
    - **`status:claimed` with a PR that has an `ARCHITECT REVIEW: APPROVED` newer than its last
-     push, not yet merged** → spawn the builder for the **merge step only** (merge-lock, rebase,
+     push and its newest `FINDINGS RESPONSE:`, not yet merged** → spawn the builder for the
+     **merge step only** (merge-lock, rebase,
      merge, no code changes). MUST instruct the builder to verify the PR base is a FEATURE branch
      first — a PR based on `main`/`master`/`release-*` is NEVER merged by an agent (comment the
      violation, stop).
@@ -106,6 +113,13 @@ The only stored lifecycle labels are `status:ready`, `status:claimed`, `status:b
      repo conventions, to CLAIM it per the label protocol (add `status:claimed` + `worker:<id>`,
      remove `status:ready`, re-read, lowest-id wins, loser backs off), and to follow its role
      prompt exactly. The WORKER claims — you never touch labels yourself.
+   - A builder's prompt for a build or a fix cycle also asks for the server start (house rule T4)
+     when the change touches anything the server loads: before the PR, start the change on a local
+     server of its own (its own folder, database and port, not `«pool instance»`), call each new or
+     changed service, view and query once except a call that writes to an external system, and list
+     the calls and answers in the PR body. If it cannot, the first line of the body is
+     `Not started on a server: <reason>`. Never write "no server" in a builder's prompt. The issue's
+     live check by the QA gate is a separate step.
 5. Housekeeping, same poll:
    - **Dependency unblocking:** for every issue you see CLOSED since your last poll, check its
      native blocked-by dependents and flip any now-unblocked issue's `status:blocked` →

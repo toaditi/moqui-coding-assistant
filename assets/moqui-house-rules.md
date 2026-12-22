@@ -7,7 +7,7 @@ and several were corrections more than once.
 
 Read the part for your role before you write or review anything:
 
-- Builder: **Code** and **Data files**, D18 before adding an MCP tool, and D19 before adding a service beside a save. Run the self-check at the end before the PR.
+- Builder: **Code** and **Data files**, D18 before adding an MCP tool, D19 before adding a service beside a save, and T3 and T4 before starting a server. Run the self-check at the end before the PR.
 - Architect: **Design**, and use **Code** and **Data files** as review criteria.
 - QA Technician: **Test data and local servers**, and use the rest to judge a "done" claim.
 
@@ -340,6 +340,25 @@ load, list running servers by working directory: `pgrep -f moqui.war`, then
 transaction log, the database and the file-import runner. Never clear all caches
 on a running shared instance.
 
+**T4. Code runs on a server once before its pull request opens.** When a change
+touches anything the server loads (a service, script, entity, view, screen, REST
+path, GraphQL type or data file), the builder starts a local server on the
+branch and uses each new or changed part once: calls each service, view, REST
+path and query, opens each screen, loads each data file and reads a row back.
+The pull request body lists each call and what it answered.
+
+- Why: XML that parses can still hold Groovy that does not compile. A line break
+  in an XML attribute becomes a space, so three statements in a `from` attribute
+  become one line. An XML check passes it and the first call fails.
+- Before the start, make sure the instance cannot reach outside: no scheduled
+  job can run, and no live credential of an external system is on it. Leave out
+  a call that would write to an external system, and name it as not run.
+- If the change was not started, the first line of the pull request body says
+  `Not started on a server: <reason>`, also when the brief forbids a server.
+- A pull request that changes nothing the server loads needs neither, and nor
+  does one that changes only a knowledge page and its topic row.
+- This run is not a test and does not replace the QA gate.
+
 ## Self-check before a pull request
 
 Search your own diff for each of these. One hit is a rule broken.
@@ -366,4 +385,5 @@ Search your own diff for each of these. One hit is a rule broken.
 | anything under `upgrade/` or a `ServiceJob` row, with no `UpgradeSteps.md` | F3 |
 | `paused="N"` on a new job | F4 |
 | a new `<tool` in a `*.mcp.xml` file (then check it against D18) | D18 |
+| a change to something the server loads, with no list of calls and answers in the pull request body and no first line `Not started on a server: <reason>` | T4 |
 | a new entity or field that holds who changed something, when, or why (`...ByUserId`, `...Date`, `changeReason`), where the change updates a field with `enable-audit-log` | D1 |
