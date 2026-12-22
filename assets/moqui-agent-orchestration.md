@@ -112,7 +112,7 @@ STOP tripwire** (Guardrails).
 manager files (type, blocked-by, Priority, assign «owner», manual page or note) → status:ready
    ──claim (+worker)──► status:claimed ──PR w/ "Closes #N"──► [PR open, derived]
    ──architect review──► [PR approved, derived] ──merge (merge-lock)──► [PR merged, derived]
-        ↘ CHANGES-REQUESTED → builder fixes the SAME PR branch, posts FINDINGS RESPONSE, pushes
+        ↘ CHANGES-REQUESTED → builder fixes the SAME PR branch, pushes, posts FINDINGS RESPONSE
    [PR merged, issue still open] ──QA merge gate (suite run + non-hollow checks + manual check)──► verdict
         VERIFIED → issue CLOSED (native)      REFUTED → status:ready (+ RCA) for a fix cycle
         REFUTED (manual) → status:ready → business analyst fixes the page or the note
@@ -145,6 +145,31 @@ wins, the rest get 409.
 - **Serialized merge** — one builder merges at a time (merge-lock); rebase and
   resolve first.
 
+## Server start before the PR (house rule T4)
+
+When a change touches anything the server loads, the builder starts it on a
+local server before it opens the PR, calls each new or changed service, view and
+query once except a call that writes to an external system, and lists the calls
+and answers in the PR body.
+
+- **Whose server:** an instance of the builder's own, made the way setup made
+  `«pool instance»`: its own folder, database and port. Not `«pool instance»`,
+  because a gate may stop or reload it at any time.
+- **The brief asks for it.** Whoever writes a builder's brief (the watcher, or
+  the manager under direct dispatch) asks for this run and names the instance or
+  how to make one. The brief never says "no server". It may keep the builder off
+  a named instance and off external systems. "The QA gate runs the live check"
+  does not replace this run.
+- **A PR that was not started** says so in the first line of its body:
+  `Not started on a server: <reason>`. The architect blocks on that line, or on a
+  body with no list of calls. The QA gate makes the calls itself.
+- A PR that changes nothing the server loads needs neither, and nor does one that
+  changes only a knowledge page and its topic row.
+- **Two reviews in a row that block on the same finding** stop the cycle, a
+  missing server start included. The watcher spawns nothing for that PR and
+  reports it. The manager settles the finding, or gives the builder an instance,
+  in a PR comment that starts `MANAGER RULING:`, and the watcher goes on.
+
 ## Architect PR review (pre-merge gate)
 
 Every PR is reviewed by the architect (this plugin's `moqui-architect` agent)
@@ -155,9 +180,15 @@ before merge:
   within the issue's scope; citations anchor in framework/suite/project-other
   code, never only the diff under review. Not behavior testing — that is the
   QA gate's job.
+- Server start: a PR that needs a server start (above) and was not started is a
+  blocking finding (house rule T4). The fix is the builder's run, on the same
+  PR. When that run needs no code change, there is no push: the builder adds the
+  calls to the PR body and posts its `FINDINGS RESPONSE:`, and that comment asks
+  for the re-review.
 - Verdict: a structured PR comment (`ARCHITECT REVIEW: APPROVED` /
   `CHANGES-REQUESTED` + a findings table). The merge proceeds only once the
-  newest such comment postdates the PR's last push.
+  newest such comment postdates the PR's last push and its last
+  `FINDINGS RESPONSE:`.
 - A re-review after a fix verdicts every prior finding explicitly
   (RESOLVED / UNRESOLVED against the builder's FINDINGS RESPONSE ledger)
   before approving.
@@ -175,7 +206,10 @@ the exclusivity it needs. It first confirms an `ARCHITECT REVIEW: APPROVED`
 comment predates the merge (a process-violation verdict if not, independent of
 test results), then updates to the merged tip, runs the suite, and applies
 non-hollow checks: **counts must match expectations exactly — a green-but-
-shrunk suite is REFUTED, not VERIFIED.** Then it checks the Agent User Manual
+shrunk suite is REFUTED, not VERIFIED.** When the PR was not started on a
+server, the gate makes the builder's calls itself, except a call that writes to
+an external system, and never says VERIFIED from
+reading the code alone. Then it checks the Agent User Manual
 (the QA technician's duty 8): the issue names its page in the component's
 `knowledge/` folder and that page says what the merged code does, or the issue
 carries the note `Agent User Manual: no claim altered`. Either one is enough,
