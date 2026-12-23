@@ -154,6 +154,38 @@ a name or description names the classification, the word is Type: description
 new name never says kind, and an existing name is cited as it is. A record the
 data model already names, such as `ProductCategory`, keeps its name.
 
+**C18. The Ionic PWA apps get no new CSS.** This is about the Vue and Ionic
+apps; Moqui screens follow C15. Unless you list it with its reason as described
+below, add or change no CSS rule in a `<style>` block or a style sheet, and add
+no fixed `style=` attribute. Three things are fine: the size of a skeleton in
+`style=`, a bound `:style` whose value the page computes, and CSS that only
+moves with its markup. Get the look from what exists, in this order:
+1. An Ionic component and its attributes. Text color is `color="medium"` or
+   `color="danger"` on `ion-text` or `ion-note`; inside an `ion-label`, put the
+   `ion-text` inside the `<p>`, because the `<p>` keeps its own gray. A line
+   under a row is `lines="full"` on `ion-item`. A grid of cards is `ion-grid`,
+   `ion-row` and `ion-col` with `size`, `size-md` and `size-xl`. Alignment inside
+   an `ion-item` or `ion-toolbar` is `slot="start"` and `slot="end"`.
+2. An Ionic utility class: `ion-text-wrap`, `ion-padding-start`,
+   `ion-margin-top`, `ion-no-margin`. Put a padding or margin class on a plain
+   `div` around an `ion-list`, never on the `ion-list` itself. The list has its
+   own padding and margin, and they win in a production build, although the class
+   seems to work on a dev server.
+3. A shared class, such as `.empty-state`, from the workspace's shared
+   `theme.css` and `settings.css` or the app's own theme file. Read them.
+
+When you copy an existing page, copy its structure and leave its `<style>` block
+behind: a CSS rule found in another page is not a reason. Markup that looks
+wrong without that block changes to the Ionic part: nested `ul` and `li` that
+need CSS to hide their bullets become an `ion-list` of `ion-item`, with a `div
+class="ion-padding-start"` around each nested `ion-list` for the indent. CSS
+already in a file you edit stays; removing it is its own task. When nothing
+above gives a look the page truly needs, keep the CSS rule in the file and list
+it in the pull request body: the rule, what it does, and why no Ionic attribute,
+utility class or shared class does it. Such a rule takes its sizes and colors
+from the theme's variables, such as `--spacer-sm`. Why: the apps already have
+their styles and patterns, and each page's own CSS makes the apps drift apart.
+
 ## Data files
 
 **F1. A primary key written by hand is a readable id or a number below 100000.**
@@ -360,6 +392,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |
 | `<render-mode>`, `.css`, `.js` in a screen change | C15 |
+| in a Vue or Ionic app: an added or changed CSS rule in a `<style>` block or a `.css` file, or an added fixed `style=` that is not a skeleton's size, with no written reason in the pull request body | C18 |
 | a database list, or a map built from it, searched with `.find`, `.findAll`, `.findResult` or `[key]` inside `iterate`, `collect` or `each` | C5 |
 | `?: 0`, `?: -1` on a number | C16 |
 | a hand-written id of 100000 or more, or longer than 20 characters | F1 |
