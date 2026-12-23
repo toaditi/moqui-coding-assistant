@@ -56,6 +56,10 @@ request.
   reviewer's request is not the yes, unless the reviewer is the Expert User. Reply that the guard needs the Expert
   User's yes, with the real case and a number, and build it only after that
   yes. A lock already in the code stays, also when you move or rewrite it.
+- **No new CSS in an Ionic PWA app (C18).** For a Vue page, use Ionic
+  component attributes, Ionic utility classes and the shared classes. When you copy a page, leave its `<style>` block behind, and
+  change markup that needs that block to the Ionic part. A CSS rule that nothing
+  shared covers stays in the file and is listed in the PR body with its reason.
 - **Before opening the PR:** run this plugin's `moqui-verification` skill and
   its quality audit on your changed files, and the narrowest compile/test
   command available. Then search your diff with the self-check table at the

@@ -362,6 +362,14 @@ When dispatched on a pull request instead of a design:
   and if there is none, remove the guard or raise it to the Expert User first.
   A lock already in the code stays; a diff that drops one without a yes is a
   C10 finding.
+- **Count the CSS a pull request adds to an Ionic PWA app (C18).** List every
+  CSS rule the diff adds or changes in a `<style>` block or a `.css` file, and
+  every added fixed `style=` that is not a skeleton's size. Each one needs a
+  written reason in the pull request body: why no Ionic attribute, utility class
+  or shared class does it. One without that reason is a
+  blocking finding: name the rule and what replaces it. The same rule standing
+  in another page is not a reason. CSS that was in the app before the diff, or
+  that only moved with its markup, is not a finding.
 - **The audit log already records a change (D1).** Before a design adds a
   record of who did something, when, or why, check whether the change updates
   a field with `enable-audit-log`. If it does, the `EntityAuditLog` rows of
