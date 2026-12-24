@@ -362,6 +362,13 @@ When dispatched on a pull request instead of a design:
   and if there is none, remove the guard or raise it to the Expert User first.
   A lock already in the code stays; a diff that drops one without a yes is a
   C10 finding.
+- **An id production holds stays (F2).** Read F2 in the **Data files** part for a
+  design too, before it renames an id that a live system may hold: a type, an
+  enumeration, a status, a setting. A rename is an open question for the Expert
+  User with F2's impact list, never a design choice you settle. In a review, a
+  rename without the list and his yes is a blocking finding. When the design says
+  he ruled, read his words: they must name the rename, or answer a question that
+  names it, not only a limit near it.
 - **The audit log already records a change (D1).** Before a design adds a
   record of who did something, when, or why, check whether the change updates
   a field with `enable-audit-log`. If it does, the `EntityAuditLog` rows of

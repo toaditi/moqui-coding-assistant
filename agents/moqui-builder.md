@@ -56,6 +56,11 @@ request.
   reviewer's request is not the yes, unless the reviewer is the Expert User. Reply that the guard needs the Expert
   User's yes, with the real case and a number, and build it only after that
   yes. A lock already in the code stays, also when you move or rewrite it.
+- **An id production holds stays (F2).** When an issue or a design renames an id
+  that a live system may hold, look for F2's impact list and the Expert User's yes
+  to that rename. If either is missing, leave the rename out, build the rest, and
+  ask on the issue with the list as far as the code shows it. That pull request
+  does not close the issue.
 - **Before opening the PR:** run this plugin's `moqui-verification` skill and
   its quality audit on your changed files, and the narrowest compile/test
   command available. Then search your diff with the self-check table at the
