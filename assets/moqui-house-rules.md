@@ -163,10 +163,32 @@ Prefer a text id in upper snake case that names the thing in full
 Every row carries its primary key: a row without one makes a new record on every
 load.
 
-**F2. Never rename an id a live system already holds.** Seed data does not move
-existing rows; a rename makes a second record and splits the children. Check the
-component's `upgrade/` files first. A row that mirrors a record production
-already holds keeps production's id, even a generated one.
+**F2. An id a live system already holds stays.** An id counts as held when it is
+in a client's live database, in the released data of a client component, or in a
+release that a client runs. An id that no client runs yet is not held. A rename
+puts another name on the same thing. Loading data never moves a row to a new
+primary key: a renamed key makes a second record and leaves the children on the
+old one. A row that only stores the id changes when its file loads, so rows and
+readers get out of step. Check the component's `upgrade/` files first.
+F1's length limit is for a new id. An old id that is too long, or an earlier
+release that renamed one, is not a reason on its own. First check whether
+another id can serve new clients only, while the clients that hold the old one
+keep it, and say what shared code would then read both.
+When a rename still seems needed, or someone asks for one, ask the Expert User
+whether the clients in production need it at all, and bring the impact list:
+- each client that holds the id, and whether it is in production;
+- for each, the rows of every table that store it, counted in its live database.
+  Where you cannot read that database, write "not counted" and give the query,
+  so someone can fill in the count before he answers;
+- everything that reads it: code, views, data files, mapping trees, job
+  parameters;
+- what the upgrade must move, and what goes wrong when one part is missed.
+His yes names the rename, or answers a question that names it, and comes after
+the list with its counts. A ruling on something near it, such as the length of
+ids or the width of a column, is not that yes. Until then the design keeps the
+old id, and the build leaves the rename out and delivers the rest.
+A new row that mirrors a record production already holds takes production's id,
+even a generated one.
 
 **F3. Upgrade steps travel with the change.** A commit that adds upgrade SQL,
 upgrade data, a job, a configuration, authz rows, a new tool or a REST path also
@@ -362,7 +384,8 @@ Search your own diff for each of these. One hit is a rule broken.
 | `<render-mode>`, `.css`, `.js` in a screen change | C15 |
 | a database list, or a map built from it, searched with `.find`, `.findAll`, `.findResult` or `[key]` inside `iterate`, `collect` or `each` | C5 |
 | `?: 0`, `?: -1` on a number | C16 |
-| a hand-written id of 100000 or more, or longer than 20 characters | F1 |
+| a new hand-written id of 100000 or more, or longer than 20 characters | F1 |
+| an id a client holds, replaced by another name for the same thing: in upgrade SQL, in a data file, or in the code that reads it, unless the pull request holds or links both the impact list and the Expert User's yes to that rename | F2 |
 | anything under `upgrade/` or a `ServiceJob` row, with no `UpgradeSteps.md` | F3 |
 | `paused="N"` on a new job | F4 |
 | a new `<tool` in a `*.mcp.xml` file (then check it against D18) | D18 |
