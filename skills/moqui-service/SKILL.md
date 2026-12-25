@@ -30,6 +30,7 @@ description: Author or edit Moqui service definitions while preserving local nam
 ## Guardrails
 
 - Do not widen `allow-remote` or anonymous access silently.
+- A hook with no user is not a reason for `authenticate="anonymous-all"`. Run the service as the user who made the change, for example with `registerOnCommit()`. A service meant for callers without a login, or one that a `ServiceJob` starts, is a different case. See House rules C19.
 - Do not introduce a new service namespace if the component already has an established location for that concern.
 - Do not reach for Groovy when XML actions can express the logic cleanly. Prefer XML; use Groovy only when it is demonstrably the right tool.
 - Do not let an inline `<script>` block exceed ~30% of the service body. If it would, redesign toward XML actions over a view-entity, or move a real algorithm into a class under `src/` that the actions call. Do not add a new file under `script/`. See House rules C5.

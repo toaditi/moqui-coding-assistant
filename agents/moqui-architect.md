@@ -371,6 +371,12 @@ When dispatched on a pull request instead of a design:
   Expert User asked to keep it; otherwise it is a question for the Expert
   User. Such a record points to the audit row and repeats none of its user,
   date or reason.
+- **A missing user is never solved with an anonymous service (C19).** A design
+  or a pull request that marks a service `anonymous-all`, `anonymous-view` or
+  `false`, or adds `disable-authz`, because a hook has no user is a blocking
+  finding. Find where the user was lost, and name the framework call that keeps
+  the user. A service meant for callers without a login, or one that a `ServiceJob`
+  starts, is not a finding.
 - **A classification in a design is never a Kind (C17).** A design that adds
   an enumeration type, a type field or a type record never calls it Kind,
   Category or Sort, in its id, its prefix, its description or the design's own

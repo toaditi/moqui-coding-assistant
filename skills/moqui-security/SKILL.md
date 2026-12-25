@@ -41,6 +41,7 @@ Rules:
 ## Guardrails
 
 - Do not widen anonymous or remote access as a side effect of a functional change.
+- Do not mark a service `anonymous-all` because a hook that calls it has no user. Find where the user was lost and keep the user there. A service meant for callers without a login, or one that a `ServiceJob` starts, is a different case. See House rules C19 (`../../assets/moqui-house-rules.md`).
 - Do not assume service exposure alone is sufficient; inspect artifact-group and authorization implications where applicable.
 - Treat missing verification of access control behavior as residual risk, not as success.
 

@@ -154,6 +154,44 @@ a name or description names the classification, the word is Type: description
 new name never says kind, and an existing name is cited as it is. A record the
 data model already names, such as `ProductCategory`, keeps its name.
 
+**C19. Never open a service to get past a missing user.** When a call fails
+with `User [No User] is not authorized` or `User must be logged in`, find the
+step where the user was lost, and keep the user there. Do not mark the service
+`authenticate="anonymous-all"`, `anonymous-view` or `false`, and do not add
+`disable-authz="true"`, to make that error go away. `anonymous-all` lets a caller
+with no login run the service, and what the service does is then allowed. With no
+user logged in, the audit rows of its changes name nobody.
+A usual place is a hook. A SECA at `when="tx-commit"` runs on another thread with
+no user, also when a person made the change. When the work changes records and
+must start after the save:
+- From a `when="post-service"` hook, call
+  `ec.service.special().name("...").parameters([...]).registerOnCommit()`. After
+  the transaction commits, Moqui runs the service in the background, logged in as
+  the user of the committing thread, normally the one who made the change. The
+  service keeps the default `authenticate`.
+- The hook's condition and the registration run inside the transaction, so most
+  errors there undo the save. Keep both small. The call needs an open transaction.
+  When the hooked service can run without one, check
+  `ec.transaction.isTransactionInPlace()`, and call the service with
+  `ec.service.async()` when there is none. That also keeps the user.
+- Moqui checks the user's right to the service at the commit, when the right of
+  the screen or REST path may already have ended. Ship authorization rows for the
+  service. Without the right, the change stays saved, the service does not run,
+  and the log has only a warning that `afterCompletion()` failed.
+- The run itself has authorization switched off. When the work depends on what the
+  user may do, check it with `ec.user.hasPermission()`, and decide what happens
+  when there is no user.
+- When the scheduler started the job that made the change, there is no user, and
+  the registered service still runs with the default `authenticate`. When another
+  caller without a login made it, such as a webhook, Moqui can refuse the service
+  at the commit. Ask who the work runs as; do not open the service.
+
+An existing hook that pairs `tx-commit` with an anonymous service is not a
+pattern to copy for such work. Two cases are different: a service that a person or
+a system without a login is meant to call, such as a public page or a webhook, and
+the service that a `ServiceJob` itself starts. Say in the pull request who calls
+it and why there is no user.
+
 ## Data files
 
 **F1. A primary key written by hand is a readable id or a number below 100000.**
@@ -356,6 +394,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | a new `for-update=` or `forUpdate(`, or a new `semaphore=` on a save service that is not a job or a long-running run, with no Expert User yes named in the pull request (a lock moved or rewritten from existing code is not new) | C10 |
 | `verb="record"`, `verb="pull"`, `verb="fill"`, "patch" | C11 |
 | a service noun that names the screen, tab, step or process that calls it, such as `Review`, `Tab`, `Page` or `Step` on a read behind a page (a record named so, like `ProductReview`, is data and fine) | C11 |
+| a new `authenticate="anonymous-all"`, `anonymous-view` or `false`, or a new `disable-authz="true"`, added because a call failed for a missing user (a service meant for callers without a login, or one that a `ServiceJob` starts, is not a hit) | C19 |
 | `Kind`, `KIND`, `Category`, `Sort`, a `K` prefix for kind, or "kind" in a new id, field or description (an existing name cited as it is is not a hit) | C17 |
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |
