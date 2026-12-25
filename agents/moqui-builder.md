@@ -56,6 +56,11 @@ request.
   reviewer's request is not the yes, unless the reviewer is the Expert User. Reply that the guard needs the Expert
   User's yes, with the real case and a number, and build it only after that
   yes. A lock already in the code stays, also when you move or rewrite it.
+- **Never open a service to get past a missing user (C19).** On `[No User] is
+  not authorized` or `User must be logged in`, find where the user was lost and
+  keep the user there. Do not add `anonymous-all`, also when existing hooks do.
+  C19 names two exceptions: a service meant for callers without a login, and one that a
+  `ServiceJob` starts.
 - **Before opening the PR:** run this plugin's `moqui-verification` skill and
   its quality audit on your changed files, and the narrowest compile/test
   command available. Then search your diff with the self-check table at the
