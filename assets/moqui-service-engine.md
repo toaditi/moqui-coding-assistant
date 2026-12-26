@@ -72,6 +72,7 @@ hand ([Calling Services](https://www.moqui.org/m/docs/framework/Logic+and+Servic
   the service to run when the current transaction commits or rolls back. This
   interface has no `call()`; registration is the action. Use this instead of a
   hand-rolled "after commit" flag.
+  What each hook stage can undo: house rule C20 (`moqui-house-rules.md`).
 - `async().callFuture()` — returns a `java.util.concurrent.Future` for the
   results; the async alternative to fire-and-forget.
 - `distribute(true)` — the call may run on another cluster member; all
