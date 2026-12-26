@@ -154,6 +154,39 @@ a name or description names the classification, the word is Type: description
 new name never says kind, and an existing name is cited as it is. A record the
 data model already names, such as `ProductCategory`, keeps its name.
 
+**C20. Say what a hook stage can undo, and keep the stage's meaning.** A hook is a
+service ECA rule (SECA). Its `when` stage decides what an error in it can undo:
+
+| `when` | Runs | An error there |
+|---|---|---|
+| `post-service` | after the service, before its commit, as the same user | can undo the hooked service's work, and often the caller's work too |
+| `post-commit` | at the service's own commit point, as the same user, also when nothing was committed because a caller's transaction is still open | can still undo that open transaction |
+| `tx-commit` | after the real commit, on another thread, with no user logged in | cannot undo the saved work |
+
+On an entity-auto service, such as `update#OrderHeader`, that began its own
+transaction, an error message from a `post-service` hook does not undo the save. Only
+an exception does.
+
+- For work that must start after the save: `tx-commit` fits work that needs no user and
+  changes no records, such as clearing a cache. Work that changes records, or must run
+  as a user, is registered from a `post-service` hook with `registerOnCommit()`. It
+  runs as the user logged in at the commit, normally the one who made the change.
+- Registering has a part before the save: the hook's condition and all its actions,
+  the registration included. An error there can undo the step. Keep that part small.
+  Wherever you say that a failure cannot undo the step, name that part too, also when
+  the part is in our own hook and other people only write the service.
+- Work after the commit is not tried again when it fails, and a server stop can lose
+  it. Say that too.
+- A stage keeps Moqui's meaning. Do not add a runner or wrapper that makes work wait
+  because of the hook's stage. The wait is written where the author of the hook or
+  the service sees it, such as in the call or the service type.
+
+Example: a customer email must go out as the user who shipped. A `post-service` hook
+on the shipment registers it with `registerOnCommit()`. "The hook cannot affect the
+shipment" is false, because its condition runs before the shipment is saved. "A
+failed email cannot undo the shipment" is true, but it is not enough alone. Add: "an
+error in the hook's condition or actions can."
+
 ## Data files
 
 **F1. A primary key written by hand is a readable id or a number below 100000.**
@@ -359,6 +392,7 @@ Search your own diff for each of these. One hit is a rule broken.
 | `Kind`, `KIND`, `Category`, `Sort`, a `K` prefix for kind, or "kind" in a new id, field or description (an existing name cited as it is is not a hit) | C17 |
 | `logger.` or `<log` with `${` after the dash, or a bare exception | C12 |
 | `tenantId` | C14 |
+| "cannot affect", "cannot break", "cannot undo" or "never undoes" about a hook or its work, with no word on the part that runs before the save (nothing in a `tx-commit` hook does) | C20 |
 | `<render-mode>`, `.css`, `.js` in a screen change | C15 |
 | a database list, or a map built from it, searched with `.find`, `.findAll`, `.findResult` or `[key]` inside `iterate`, `collect` or `each` | C5 |
 | `?: 0`, `?: -1` on a number | C16 |

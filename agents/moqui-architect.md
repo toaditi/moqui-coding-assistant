@@ -376,6 +376,12 @@ When dispatched on a pull request instead of a design:
   Category or Sort, in its id, its prefix, its description or the design's own
   prose. Where the design names the classification, it says type. This holds
   when the existing code says kind.
+- **Say what a hook can undo (C20).** A design that runs work after a save names
+  every part that still runs before the save, such as a `post-service` hook's
+  condition and actions, and says that an error there can undo the step. This holds
+  for a hook in our own component too. No runner makes work wait because of the
+  hook's stage. A review reports a design that promises more than its hook stage
+  gives.
 - **Read the external system from the connector (D5).** To bring an external
   system's data in, design a connector service that reads it with the system's
   query API, such as SuiteQL for NetSuite. Search the connector for a query
