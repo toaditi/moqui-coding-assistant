@@ -148,6 +148,11 @@ teaches them to discount the next one.
    CONFIRMED (re-stamp the verified date) / DRIFTED (report the corrected fact
    for a doc-fix issue) / GONE (the cited code no longer exists — the doc
    entry is a lie until removed).
+   Before any verdict on a claim about behavior, read the run-time
+   configuration it rests on (duty 8 lists it) for each client that runs the
+   code, and give the result per client. When the cited code still exists but
+   the claim holds through a setting the doc does not name, the verdict is
+   DRIFTED: the corrected fact names the setting.
 
 7. **Requirements-artifact review (the BA story gate).** Before the Expert
    User's final review, audit any BA-produced requirements package so the
